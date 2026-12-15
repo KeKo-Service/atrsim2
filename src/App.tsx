@@ -1,9 +1,57 @@
-// Platzhalter, die Oberfläche folgt in Paket 2.
+import { useEffect, useState } from 'react'
+import { aktualisiere, type Trupp } from './logik/trupp'
+import { ladeTrupps, speichereTrupps } from './oberflaeche/speicher'
+import { Truppspalte } from './oberflaeche/Truppspalte'
+
+const ANZEIGETAKT_MS = 250
+
 export function App() {
+  const [trupps, setTrupps] = useState(ladeTrupps)
+  const [jetzt, setJetzt] = useState(Date.now)
+  const uhrLaeuft = trupps.some((t) => t.phase === 'laeuft')
+
+  useEffect(() => speichereTrupps(trupps), [trupps])
+
+  // Der Takt frischt nur die Anzeige auf, gerechnet wird mit der vergangenen Zeit.
+  useEffect(() => {
+    if (!uhrLaeuft) return
+    const takt = () => {
+      const zeit = Date.now()
+      setJetzt(zeit)
+      setTrupps((alle) => {
+        const neu = alle.map((t) => aktualisiere(t, zeit))
+        return neu.some((t, i) => t !== alle[i]) ? neu : alle
+      })
+    }
+    takt()
+    const id = setInterval(takt, ANZEIGETAKT_MS)
+    document.addEventListener('visibilitychange', takt)
+    return () => {
+      clearInterval(id)
+      document.removeEventListener('visibilitychange', takt)
+    }
+  }, [uhrLaeuft])
+
+  const aendere = (index: number, aktion: (trupp: Trupp) => Trupp) =>
+    setTrupps((alle) => alle.map((t, i) => (i === index ? aktion(t) : t)))
+
+  const vergebeneNamen = trupps.flatMap((t) => (t.phase === 'auswahl' ? [] : t.mitglieder.map((m) => m.name)))
+
   return (
-    <main>
-      <h1>ATrSim2</h1>
-      <p>Nur für Ausbildung und Übung, kein Einsatzmittel für den Ernstfall.</p>
-    </main>
+    <>
+      <main className="trupps">
+        {trupps.map((trupp, i) => (
+          <Truppspalte
+            key={i}
+            nummer={i + 1}
+            trupp={trupp}
+            jetzt={jetzt}
+            vergebeneNamen={vergebeneNamen}
+            aendere={(aktion) => aendere(i, aktion)}
+          />
+        ))}
+      </main>
+      <footer className="hinweis">ATrSim2 – nur für Ausbildung und Übung, kein Einsatzmittel für den Ernstfall.</footer>
+    </>
   )
 }

@@ -1,6 +1,6 @@
 # Konzept ATrSim2
 
-Stand: 15.12.2026 · Status: **abgestimmt am 15.12.2026**, offene Annahmen in Abschnitt 7
+Stand: 15.12.2026 · Status: **abgestimmt am 15.12.2026**, alle Annahmen bestätigt
 
 ## 1. Zweck und Rahmen
 
@@ -55,7 +55,8 @@ Drei Spalten, Trupp 1 bis 3, jede völlig unabhängig.
 Karte je Truppmitglied: Funktion (`TrpFü` bzw. `Trupp`), Name, Druck in bar, Verbrauch Q in l/s, verfügbare Luft in
 Litern, Füllstandsbalken und Pfeil für den Flaschentausch.
 
-Die rote Kartenfarbe bedeutet nur: Trupp ist einsatzbereit bzw. die Zeit läuft. Sie sagt nichts über den Druck aus.
+Die rote Kartenfarbe bedeutet nur: Trupp ist einsatzbereit bzw. die Zeit läuft. In Pause und nach dem Ende sind die
+Karten grau. Die Farbe sagt nichts über den Druck aus.
 Warnstufen gibt es nicht, auch keinen Restdruckwarner.
 
 Kleine Änderungen gegenüber dem Altprogramm:
@@ -175,15 +176,7 @@ auf seine Anweisung.
 | 3 | PWA: installierbar und offline | startet nach dem ersten Laden ohne Netz |
 | 4 | Bereitstellung | Ziel und rechtliche Seiten geklärt |
 
-## 7. Offene Annahmen
-
-Vom Nutzer noch nicht ausdrücklich bestätigt, zentral bzw. an einer Stelle änderbar:
-
-| Annahme | Umsetzung |
-|---|---|
-| Korrekturfaktor | ÷ 1,08 wie im Altprogramm, für alle Gerätearten |
-| Verbrauch | konstant je Person, 0,80 bis 1,30 l/s, Mindestabstand 0,05 l/s |
-| Ende bei 0 bar | der ganze Trupp stoppt, nicht nur die betroffene Person |
+## 7. Noch offen
 
 Vor Paket 4 zu klären: Hosting, Impressum und Datenschutzhinweis.
 
@@ -200,3 +193,6 @@ Alle vom 15.12.2026:
 - Simulation läuft bei gesperrtem Handy weiter und übersteht ein Neuladen.
 - Pakete aus Abschnitt 5 freigegeben.
 - Neueste stabile Node-Version verwenden.
+- Fester Korrekturfaktor ÷ 1,08 für alle Gerätearten.
+- Bei 0 bar stoppt der ganze Trupp, nicht nur die betroffene Person.
+- Verbrauch je Person konstant, 0,80 bis 1,30 l/s, im Trupp mindestens 0,05 l/s Unterschied.
