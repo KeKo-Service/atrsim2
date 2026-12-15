@@ -143,7 +143,7 @@ Pakete, freigegeben am 15.12.2026:
 - Laufzeit: `react`, `react-dom`
 - Entwicklung: `vite`, `@vitejs/plugin-react`, `typescript`, `@types/react`, `@types/react-dom`, `vitest`,
   `vite-plugin-pwa` (erst in Paket 3)
-- `vitest` in Version 4, weil Version 5 mindestens Node 22 verlangt
+- Node 26 (aktuelle LTS-Version), festgelegt in `.nvmrc`
 - Bewusst nicht: UI-Bibliothek, Zustandsbibliothek, CSS-Framework, Router. Auch Schriften und Symbole werden nicht von
   fremden Servern geladen.
 
@@ -199,3 +199,4 @@ Alle vom 15.12.2026:
 - Kein Zeitraffer, keine Einsatzzeit, kein Rückzugsdruck.
 - Simulation läuft bei gesperrtem Handy weiter und übersteht ein Neuladen.
 - Pakete aus Abschnitt 5 freigegeben.
+- Neueste stabile Node-Version verwenden.
