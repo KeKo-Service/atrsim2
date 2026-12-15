@@ -1,8 +1,6 @@
 # Konzept ATrSim2
 
-Stand: 15.12.2026 · Status: **Entwurf zur Abstimmung, noch nichts gebaut**
-
-Mit **[F1]** bis **[F10]** markierte Werte sind Vorschläge. Die zugehörigen Fragen stehen in Abschnitt 7.
+Stand: 15.12.2026 · Status: **abgestimmt am 15.12.2026**, offene Annahmen in Abschnitt 7
 
 ## 1. Zweck und Rahmen
 
@@ -48,13 +46,17 @@ Drei Spalten, Trupp 1 bis 3, jede völlig unabhängig.
 
 1. **Auswahl:** 2er- oder 3er-Trupp, dann Geräteart, dann „Weiter“.
 2. **Bereit:** Namen, Verbrauch und Anfangsdrücke sind ausgewürfelt, die Uhr steht. Flaschentausch ist möglich.
-3. **Läuft:** Nach „Start“ sinkt der Druck laufend.
+3. **Läuft:** Nach „Start“ sinkt der Druck laufend. Flaschentausch ist ab jetzt nicht mehr möglich.
 4. **Pause:** Der Druck bleibt stehen, „Start“ setzt fort.
-5. **Zurücksetzen:** jederzeit nach „Weiter“ möglich, führt zur Auswahl. Läuft der Trupp, fragt die Anwendung kurz
+5. **Beendet:** Sobald die erste Flasche im Trupp leer ist (0 bar), stoppt der ganze Trupp.
+6. **Zurücksetzen:** jederzeit nach „Weiter“ möglich, führt zur Auswahl. Läuft der Trupp, fragt die Anwendung kurz
    nach, damit ein Fehlgriff die Übung nicht beendet.
 
 Karte je Truppmitglied: Funktion (`TrpFü` bzw. `Trupp`), Name, Druck in bar, Verbrauch Q in l/s, verfügbare Luft in
 Litern, Füllstandsbalken und Pfeil für den Flaschentausch.
+
+Die rote Kartenfarbe bedeutet nur: Trupp ist einsatzbereit bzw. die Zeit läuft. Sie sagt nichts über den Druck aus.
+Warnstufen gibt es nicht, auch keinen Restdruckwarner.
 
 Kleine Änderungen gegenüber dem Altprogramm:
 
@@ -70,20 +72,21 @@ Eine Liste in einer Datei; eine neue Geräteart ist ein neuer Eintrag.
 
 | Anzeige | Fülldruck | Volumen je Flasche | Flaschen |
 |---|---:|---:|---:|
-| 200 bar – 2 Flaschen | 200 bar | 4 l **[F1]** | 2 |
+| 200 bar – 2 Flaschen | 200 bar | 4 l | 2 |
 | 300 bar – 6 l Stahl – 1 Flasche | 300 bar | 6 l | 1 |
 | 300 bar – 6 l Stahl – 2 Flaschen | 300 bar | 6 l | 2 |
 | 300 bar – 6,8 l Composite – 1 Flasche | 300 bar | 6,8 l | 1 |
 | 300 bar – 6,8 l Composite – 2 Flaschen | 300 bar | 6,8 l | 2 |
 
-Bei zwei Flaschen gilt ein gemeinsamer Druck; das Volumen verdoppelt sich. Das Material beeinflusst die Rechnung nicht.
+Bei zwei Flaschen gilt ein gemeinsamer Druck; das Volumen verdoppelt sich. Stahl und Composite
+unterscheiden sich in der Rechnung durch ihr Volumen (6 l bzw. 6,8 l).
 
 ### Formeln
 
 ```
-Luft [l]        = Volumen × Flaschenzahl × Druck ÷ 1,08                       [F2]
+Luft [l]        = Volumen × Flaschenzahl × Druck ÷ 1,08
 Druck(t) [bar]  = Anfangsdruck − Q × t × 1,08 ÷ (Volumen × Flaschenzahl)      mindestens 0
-Balken [%]      = Druck ÷ (1,1 × Fülldruck)
+Balken [%]      = Druck ÷ (1,15 × Fülldruck)
 ```
 
 `t` ist die Laufzeit in Sekunden ohne Pausen. Gerechnet wird ungerundet, gerundet erst in der Anzeige.
@@ -106,21 +109,24 @@ lässt den Druck gleichmäßig sinken und ist leicht nachzurechnen.
 
 Alle Grenzen stehen zentral in einer Konfigurationsdatei, nicht in der Oberfläche.
 
-| Größe | Vorschlag | Frage |
-|---|---|---|
-| Verbrauch Q | 0,80 bis 1,30 l/s in Schritten von 0,01; im Trupp nie doppelt, Mindestabstand 0,05 l/s | [F5] |
-| Anfangsdruck in Ordnung | 90 bis 103 % des Fülldrucks (270 bis 309 bar bzw. 180 bis 206 bar) | [F6] |
-| Anfangsdruck zu niedrig | 70 % bis knapp unter 90 % (210 bis 269 bar bzw. 140 bis 179 bar) | [F6] |
-| Wahrscheinlichkeit zu niedrig | 25 % je Person und je Flaschentausch | [F6] |
-| Namen | Vor- und Nachname getrennt aus erfundenen Listen, über alle laufenden Trupps ohne Doppelung | – |
+| Größe | Wert |
+|---|---|
+| Verbrauch Q | 0,80 bis 1,30 l/s in Schritten von 0,01; im Trupp nie doppelt, Mindestabstand 0,05 l/s; je Person konstant |
+| Anfangsdruck | zufällig je Person, Fülldruck ± 15 %, gleichmäßig verteilt, ganze bar (255 bis 345 bar bzw. 170 bis 230 bar) |
+| Namen | Vor- und Nachname getrennt aus eingebauten Listen, über alle laufenden Trupps ohne Doppelung |
 
-Genau 90 % (270 bzw. 180 bar) gilt als in Ordnung. Ein zu niedriger Anfangsdruck wird **nirgends** angezeigt, markiert
-oder gemeldet.
+Durch die ± 15 % liegt etwa jede sechste Flasche unter der Grenze von 90 % (270 bzw. 180 bar). Wie oft das vorkommt,
+wird über die Abweichung eingestellt, eine eigene Fehlerquote gibt es nicht. Beim Flaschentausch wird genauso gewürfelt.
+Ein zu niedriger Anfangsdruck wird **nirgends** angezeigt, markiert oder gemeldet.
+
+Der Balken ist erst bei 115 % des Fülldrucks voll (Altprogramm: etwa 110 %), damit auch 345 bar darstellbar sind.
 
 ### Zeit
 
 Der Druck wird aus der vergangenen Zeit berechnet, nicht aus gezählten Schritten. Browser bremsen Seiten im Hintergrund;
-so stimmt der Druck trotzdem, sobald die Seite wieder sichtbar ist. **[F9]**
+so stimmt der Druck trotzdem, sobald die Seite wieder sichtbar ist.
+Bei gesperrtem Handy läuft die Simulation weiter. Der Stand liegt nur lokal im Browser-Tab (`sessionStorage`, kein
+Cookie) und übersteht ein Neuladen.
 
 ## 5. Technik
 
@@ -132,11 +138,12 @@ Vorschlag: statische Web-App mit **Vite, React und TypeScript**, ohne Backend.
 | Reines HTML/JavaScript | keine Pakete, kein Build | Zustand von drei Trupps mit bis zu neun Karten von Hand pflegen, fehleranfälliger |
 | Native App | voller Gerätezugriff | App-Stores, getrennte Plattformen, für diesen Umfang zu viel |
 
-Pakete, Freigabe erforderlich **[F10]**:
+Pakete, freigegeben am 15.12.2026:
 
 - Laufzeit: `react`, `react-dom`
 - Entwicklung: `vite`, `@vitejs/plugin-react`, `typescript`, `@types/react`, `@types/react-dom`, `vitest`,
-  `vite-plugin-pwa`
+  `vite-plugin-pwa` (erst in Paket 3)
+- `vitest` in Version 4, weil Version 5 mindestens Node 22 verlangt
 - Bewusst nicht: UI-Bibliothek, Zustandsbibliothek, CSS-Framework, Router. Auch Schriften und Symbole werden nicht von
   fremden Servern geladen.
 
@@ -146,10 +153,10 @@ Aufbau:
 src/
   logik/          reine Rechenlogik ohne React und ohne Browser-Zugriff, mit Unit-Tests
     geraete.ts      Liste der Gerätearten
-    konfiguration.ts Grenzen, Wahrscheinlichkeit, Korrekturfaktor
+    konfiguration.ts Grenzen, Abweichung, Korrekturfaktor
     luft.ts         Druck, Luftmenge, Balken
     zufall.ts       Namen, Verbrauch, Anfangsdruck (Zufallsquelle austauschbar)
-    trupp.ts        Zustände Auswahl → Bereit → Läuft ⇄ Pause
+    trupp.ts        Zustände Auswahl → Bereit → Läuft ⇄ Pause → Beendet
   oberflaeche/    React-Komponenten: Truppspalte, Auswahl, Einsatz, Karte
 ```
 
@@ -166,24 +173,29 @@ auf seine Anweisung.
 | 1 | Projektgerüst und Rechenlogik mit Unit-Tests | Screenshot-Werte (1633, 1489, 1711 l) und alle Grenzen sind durch Tests belegt |
 | 2 | Oberfläche: Auswahl, Einsatz, Start/Pause, Tausch, Zurücksetzen, Übungshinweis | kompletter Ablauf mit drei Trupps im Handy-Querformat, auf Tablet und PC geprüft |
 | 3 | PWA: installierbar und offline | startet nach dem ersten Laden ohne Netz |
-| 4 | Bereitstellung | Ziel und rechtliche Seiten geklärt **[F10]** |
-| später | Zusatzfunktionen | nur nach Zustimmung **[F8]** |
+| 4 | Bereitstellung | Ziel und rechtliche Seiten geklärt |
 
-## 7. Offene Fragen
+## 7. Offene Annahmen
 
-| Nr. | Frage | Vorschlag |
-|---|---|---|
-| F1 | Welches Volumen haben die 200-bar-Flaschen? | 4 l je Flasche |
-| F2 | Festen Faktor (÷ 1,08) übernehmen, auch für 200 bar? | ja, wie im Altprogramm |
-| F3 | Was bedeutet die rote Kartenfarbe? Wechselt sie nach dem Start? | bis zur Klärung neutrale Karten |
-| F4 | Welche Warnstufen gibt es im Einsatz, was geschieht bei 0 bar? | nur Restdruckwarner bei 55 bar, bei 0 bar bleibt der Wert stehen |
-| F5 | Bleibt Q je Person konstant? Grenzen 0,80 bis 1,30 l/s und Mindestabstand 0,05 l/s in Ordnung? | konstant, Werte wie genannt |
-| F6 | Druckbereiche und 25 % Fehlerquote in Ordnung? Kann auch die getauschte Flasche zu wenig Druck haben? | ja, gleiche Quote beim Tausch |
-| F7 | Flaschentausch auch nach dem Start? | nein, nur vor dem ersten Start |
-| F8 | Zeitraffer, Einsatzzeit, Rückzugsdruck nach FwDV 7? | vorerst nichts davon |
-| F9 | Läuft die Simulation bei gesperrtem Handy weiter, und übersteht sie ein Neuladen? | beides ja; Stand nur lokal im Browser-Tab (`sessionStorage`, kein Cookie) |
-| F10 | Pakete aus Abschnitt 5 freigegeben? Wo wird gehostet? | Freigabe nötig; Hosting erst vor Paket 4 |
+Vom Nutzer noch nicht ausdrücklich bestätigt, zentral bzw. an einer Stelle änderbar:
+
+| Annahme | Umsetzung |
+|---|---|
+| Korrekturfaktor | ÷ 1,08 wie im Altprogramm, für alle Gerätearten |
+| Verbrauch | konstant je Person, 0,80 bis 1,30 l/s, Mindestabstand 0,05 l/s |
+| Ende bei 0 bar | der ganze Trupp stoppt, nicht nur die betroffene Person |
+
+Vor Paket 4 zu klären: Hosting, Impressum und Datenschutzhinweis.
 
 ## 8. Entscheidungen
 
-Noch keine. Antworten aus der Abstimmung werden hier mit Datum festgehalten.
+Alle vom 15.12.2026:
+
+- 200-bar-Flaschen haben 4 l. Die Luftmenge richtet sich nach Flaschenvolumen und zufällig gewähltem Druck.
+- Rot zeigt nur an, dass der Trupp einsatzbereit ist bzw. die Zeit läuft.
+- Keine Warnstufen. Bei 0 bar stoppt die Simulation.
+- Anfangsdruck je Person zufällig, Abweichung etwa 15 % nach oben und unten.
+- Kein Flaschentausch nach dem Start; dafür den Trupp zurücksetzen.
+- Kein Zeitraffer, keine Einsatzzeit, kein Rückzugsdruck.
+- Simulation läuft bei gesperrtem Handy weiter und übersteht ein Neuladen.
+- Pakete aus Abschnitt 5 freigegeben.
