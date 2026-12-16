@@ -8,7 +8,7 @@ ATrSim2 ist die Neuauflage eines vorhandenen Programms (Screenshots in `docs/alt
 Luftverbrauch von bis zu drei Atemschutztrupps in Echtzeit, für Ausbildung und Übung, z. B. der
 Atemschutzüberwachung.
 
-- Kein Einsatzmittel für den Ernstfall. Der Hinweis „Nur für Ausbildung und Übung“ steht dauerhaft sichtbar in der
+- Der Hinweis „Nur für Ausbildung und Übung“ steht dauerhaft sichtbar in der
   Anwendung.
 - Öffentlich, ohne Anmeldung, Benutzerkonten, Server-Datenbank, Tracking und Cookies.
 - Vor allem für das Handy im Querformat, auch für Tablet und PC. Offline nutzbar (PWA).
@@ -182,7 +182,7 @@ Vor Paket 4 zu klären: Hosting, Impressum und Datenschutzhinweis.
 
 ## 8. Entscheidungen
 
-Alle vom 15.12.2026:
+Vom 15.12.2026, soweit nicht anders angegeben:
 
 - 200-bar-Flaschen haben 4 l. Die Luftmenge richtet sich nach Flaschenvolumen und zufällig gewähltem Druck.
 - Rot zeigt nur an, dass der Trupp einsatzbereit ist bzw. die Zeit läuft.
@@ -196,3 +196,4 @@ Alle vom 15.12.2026:
 - Fester Korrekturfaktor ÷ 1,08 für alle Gerätearten.
 - Bei 0 bar stoppt der ganze Trupp, nicht nur die betroffene Person.
 - Verbrauch je Person konstant, 0,80 bis 1,30 l/s, im Trupp mindestens 0,05 l/s Unterschied.
+- 16.12.2026: Der Zusatz „kein Einsatzmittel für den Ernstfall“ entfällt in der Anwendung.

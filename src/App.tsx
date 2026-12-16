@@ -51,7 +51,7 @@ export function App() {
           />
         ))}
       </main>
-      <footer className="hinweis">ATrSim2 – nur für Ausbildung und Übung, kein Einsatzmittel für den Ernstfall.</footer>
+      <footer className="hinweis">ATrSim2 – nur für Ausbildung und Übung</footer>
     </>
   )
 }
