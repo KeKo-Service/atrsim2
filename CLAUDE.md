@@ -15,7 +15,7 @@ Technik, Aufbau und Umfang sind noch nicht festgelegt; erst mit dem Nutzer absti
 
 ## Arbeitsweise
 
-- Arbeit auf Feature-Branches, Pull Request nach `main`; nie direkt auf `main` committen, Zusammenführen und Bereitstellen nur auf Anweisung des Nutzers.
+- Arbeit auf Feature-Branches, Pull Request nach `main`; nie direkt auf `main` committen. Eigene Pull Requests nach bestandenen Tests und Build ohne Rückfrage zusammenführen. Veröffentlichen im Internet nur auf Anweisung des Nutzers.
 - Keine Zugangsdaten, Tokens oder personenbezogenen Echtdaten ins Repository, in Logs, Tests oder den Chat.
 - Keine neuen Pakete oder Versionssprünge ohne Rückfrage.
 - Im Internet darf jederzeit ohne Rückfrage selbst recherchiert werden. Keine Projekt- oder Personendaten in Suchanfragen; Quellen in der Antwort nennen.
