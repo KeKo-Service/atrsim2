@@ -16,19 +16,19 @@ const fastEins = () => 1 - Number.EPSILON
 
 describe('Anfangsdruck', () => {
   it.each([
-    ['300-stahl-1', 255, 345],
-    ['200-2', 170, 230],
+    ['300-stahl-1', 260, 330],
+    ['200-2', 173, 220],
   ])('%s liegt zwischen %i und %i bar', (id, min, max) => {
     expect(wuerfleAnfangsdruck(findeGeraet(id), () => 0)).toBe(min)
     expect(wuerfleAnfangsdruck(findeGeraet(id), fastEins)).toBe(max)
   })
 
-  it('liegt etwa in jedem sechsten Fall unter der 90-%-Grenze', () => {
+  it('liegt etwa in jedem siebten Fall unter der 90-%-Grenze', () => {
     const zufall = fester(1)
     const druecke = Array.from({ length: 20000 }, () => wuerfleAnfangsdruck(findeGeraet('300-stahl-1'), zufall))
     const anteil = druecke.filter((d) => d < 270).length / druecke.length
-    expect(anteil).toBeGreaterThan(0.15)
-    expect(anteil).toBeLessThan(0.18)
+    expect(anteil).toBeGreaterThan(0.13)
+    expect(anteil).toBeLessThan(0.155)
   })
 })
 
