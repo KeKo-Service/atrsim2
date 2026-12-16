@@ -15,8 +15,8 @@ function fester(saat: number): Zufallsquelle {
 
 describe('Anfangsdruck', () => {
   it.each([
-    ['300-stahl-1', { normal: [291, 309], ausreisser: [260, 290, 310, 330] }],
-    ['200-2', { normal: [194, 206], ausreisser: [173, 193, 207, 220] }],
+    ['300-stahl-1', { normal: [291, 309], ausreisser: [260, 269, 270, 290, 310, 330] }],
+    ['200-2', { normal: [194, 206], ausreisser: [173, 179, 180, 193, 207, 220] }],
   ])('%s hält die Grenzen ein', (id, erwartet) => {
     const geraet = findeGeraet(id)
     const zufall = fester(1)
@@ -24,13 +24,13 @@ describe('Anfangsdruck', () => {
     const [nMin, nMax] = erwartet.normal as [number, number]
     const ausreisser = druecke.filter((d) => d < nMin || d > nMax)
     expect(Math.min(...druecke)).toBe(erwartet.ausreisser[0])
-    expect(Math.max(...druecke)).toBe(erwartet.ausreisser[3])
+    expect(Math.max(...druecke)).toBe(erwartet.ausreisser[5])
     for (const d of erwartet.ausreisser) expect(ausreisser).toContain(d)
     expect(ausreisser.length / druecke.length).toBeGreaterThan(0.19)
     expect(ausreisser.length / druecke.length).toBeLessThan(0.21)
     const zuNiedrig = druecke.filter((d) => d < geraet.fuelldruck * 0.9).length / druecke.length
-    expect(zuNiedrig).toBeGreaterThan(0.03)
-    expect(zuNiedrig).toBeLessThan(0.05)
+    expect(zuNiedrig).toBeGreaterThan(0.055)
+    expect(zuNiedrig).toBeLessThan(0.065)
   })
 })
 
