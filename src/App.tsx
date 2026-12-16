@@ -1,16 +1,19 @@
 import { useEffect, useState } from 'react'
 import { aktualisiere, type Trupp } from './logik/trupp'
-import { ladeTrupps, speichereTrupps } from './oberflaeche/speicher'
+import { ladeTrupps, ladeUebung, speichereTrupps, speichereUebung } from './oberflaeche/speicher'
 import { Truppspalte } from './oberflaeche/Truppspalte'
+import { Uebungsuhr } from './oberflaeche/Uebungsuhr'
 
 const ANZEIGETAKT_MS = 250
 
 export function App() {
   const [trupps, setTrupps] = useState(ladeTrupps)
+  const [uebung, setUebung] = useState(ladeUebung)
   const [jetzt, setJetzt] = useState(Date.now)
-  const uhrLaeuft = trupps.some((t) => t.phase === 'laeuft')
+  const uhrLaeuft = uebung.gestartetUm !== null || trupps.some((t) => t.phase === 'laeuft')
 
   useEffect(() => speichereTrupps(trupps), [trupps])
+  useEffect(() => speichereUebung(uebung), [uebung])
 
   // Der Takt frischt nur die Anzeige auf, gerechnet wird mit der vergangenen Zeit.
   useEffect(() => {
@@ -39,6 +42,10 @@ export function App() {
 
   return (
     <>
+      <header className="kopf">
+        <Uebungsuhr uhr={uebung} jetzt={jetzt} setUhr={setUebung} />
+        <span className="hinweis">ATrSim2 – nur für Ausbildung und Übung</span>
+      </header>
       <main className="trupps">
         {trupps.map((trupp, i) => (
           <Truppspalte
@@ -51,7 +58,6 @@ export function App() {
           />
         ))}
       </main>
-      <footer className="hinweis">ATrSim2 – nur für Ausbildung und Übung</footer>
     </>
   )
 }

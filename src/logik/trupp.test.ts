@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import {
-  aktualisiere, laufzeit, messwerte, neuerTrupp, pausiere, starte, tauscheFlasche, waehleGeraet, waehleStaerke, weiter,
+  aktualisiere, messwerte, neuerTrupp, pausiere, starte, tauscheFlasche, waehleGeraet, waehleStaerke, weiter,
   type TruppImEinsatz, type Truppstaerke,
 } from './trupp'
+import { laufzeit } from './uhr'
 
 const T0 = 1_000_000
 

@@ -1,5 +1,6 @@
 import { findeGeraet } from './geraete'
 import { druckNach, fuellstand, luftmenge, zeitBisLeer } from './luft'
+import { laufzeit, pausiereUhr, starteUhr, type Uhr } from './uhr'
 import { wuerfleAnfangsdruck, wuerfleNamen, wuerfleVerbraeuche, type Zufallsquelle } from './zufall'
 
 export type Truppstaerke = 2 | 3
@@ -19,14 +20,11 @@ export interface TruppInAuswahl {
   geraetId: string | null
 }
 
-export interface TruppImEinsatz {
+/** Die enthaltene Uhr ist die Einsatzzeit. Sie läuft nur in der Phase „laeuft“. */
+export interface TruppImEinsatz extends Uhr {
   phase: 'bereit' | 'laeuft' | 'pause' | 'beendet'
   geraetId: string
   mitglieder: Mitglied[]
-  /** Laufzeit bis zum letzten Start bzw. bis zur Pause, in ms */
-  laufzeitMs: number
-  /** Zeitpunkt des letzten Starts in ms, nur in der Phase „laeuft“ gesetzt */
-  gestartetUm: number | null
 }
 
 /**
@@ -90,13 +88,13 @@ export function tauscheFlasche(trupp: Trupp, index: number, zufall: Zufallsquell
 
 export function starte(trupp: Trupp, jetzt: number): Trupp {
   if (trupp.phase !== 'bereit' && trupp.phase !== 'pause') return trupp
-  return { ...trupp, phase: 'laeuft', gestartetUm: jetzt }
+  return { ...trupp, ...starteUhr(trupp, jetzt), phase: 'laeuft' }
 }
 
 export function pausiere(trupp: Trupp, jetzt: number): Trupp {
   const aktuell = aktualisiere(trupp, jetzt)
   if (aktuell.phase !== 'laeuft') return aktuell
-  return { ...aktuell, phase: 'pause', laufzeitMs: laufzeit(aktuell, jetzt), gestartetUm: null }
+  return { ...aktuell, ...pausiereUhr(aktuell, jetzt), phase: 'pause' }
 }
 
 /**
@@ -109,13 +107,6 @@ export function aktualisiere(trupp: Trupp, jetzt: number): Trupp {
   const endeMs = 1000 * Math.min(...trupp.mitglieder.map((m) => zeitBisLeer(geraet, m.anfangsdruck, m.verbrauch)))
   if (laufzeit(trupp, jetzt) < endeMs) return trupp
   return { ...trupp, phase: 'beendet', laufzeitMs: endeMs, gestartetUm: null }
-}
-
-/** Laufzeit ohne Pausen in ms */
-export function laufzeit(trupp: TruppImEinsatz, jetzt: number): number {
-  // Eine zurückgestellte Uhr darf die Flasche nicht wieder füllen.
-  const seitStart = trupp.gestartetUm === null ? 0 : Math.max(0, jetzt - trupp.gestartetUm)
-  return trupp.laufzeitMs + seitStart
 }
 
 /** Anzeigewerte eines Mitglieds, ungerundet. Vorher `aktualisiere` aufrufen. */
