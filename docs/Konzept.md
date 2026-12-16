@@ -42,7 +42,8 @@ Warnstufen.
 
 ## 3. Ablauf
 
-Drei Spalten, Trupp 1 bis 3, jede völlig unabhängig.
+Oben steht die **Übungszeit** mit eigenem Start, Pause und Zurücksetzen. Sie ist von den Trupps unabhängig.
+Darunter drei Spalten, Trupp 1 bis 3, jede völlig unabhängig.
 
 1. **Auswahl:** 2er- oder 3er-Trupp, dann Geräteart, dann „Weiter“.
 2. **Bereit:** Namen, Verbrauch und Anfangsdrücke sind ausgewürfelt, die Uhr steht. Flaschentausch ist möglich.
@@ -55,13 +56,16 @@ Drei Spalten, Trupp 1 bis 3, jede völlig unabhängig.
 Karte je Truppmitglied: Funktion (`TrpFü` bzw. `Trupp`), Name, Druck in bar, Verbrauch Q in l/s, verfügbare Luft in
 Litern, Füllstandsbalken und Pfeil für den Flaschentausch.
 
+Unter Start und Pause steht die **Einsatzzeit** des Trupps. Sie zählt ab dem ersten Start, hält in der Pause an und
+bleibt am Ende stehen. Zeiten erscheinen als `mm:ss`, ab einer Stunde als `h:mm:ss`.
+
 Die rote Kartenfarbe bedeutet nur: Trupp ist einsatzbereit bzw. die Zeit läuft. In Pause und nach dem Ende sind die
 Karten grau. Die Farbe sagt nichts über den Druck aus.
 Warnstufen gibt es nicht, auch keinen Restdruckwarner.
 
 Kleine Änderungen gegenüber dem Altprogramm:
 
-- Im Einsatz ersetzt eine Kopfzeile (z. B. „3er-Trupp · 300 bar – 6 l Stahl – 1 Flasche“) die gesperrten
+- Im Einsatz ersetzen Truppstärke und Geräteart als Kopfzeile die gesperrten
   Auswahlknöpfe. Das schafft am Handy Platz für drei Karten.
 - Im Hochformat stehen die Trupps untereinander statt nebeneinander.
 
@@ -157,6 +161,7 @@ src/
     konfiguration.ts Grenzen, Korrekturfaktor
     luft.ts         Druck, Luftmenge, Balken
     zufall.ts       Namen, Verbrauch, Anfangsdruck (Zufallsquelle austauschbar)
+    uhr.ts          Stoppuhr für Einsatz- und Übungszeit
     trupp.ts        Zustände Auswahl → Bereit → Läuft ⇄ Pause → Beendet
   oberflaeche/    React-Komponenten: Truppspalte, Auswahl, Einsatz, Karte
 ```
@@ -190,7 +195,7 @@ Vom 15.12.2026, soweit nicht anders angegeben:
 - Anfangsdruck je Person zufällig. Grenzen am 16.12.2026 von ± 15 % auf 260 bis 330 bar geändert, 200 bar im gleichen
   Verhältnis.
 - Kein Flaschentausch nach dem Start; dafür den Trupp zurücksetzen.
-- Kein Zeitraffer, keine Einsatzzeit, kein Rückzugsdruck.
+- Kein Zeitraffer, kein Rückzugsdruck. Einsatzzeit je Trupp und Übungszeit am 16.12.2026 ergänzt.
 - Simulation läuft bei gesperrtem Handy weiter und übersteht ein Neuladen.
 - Pakete aus Abschnitt 5 freigegeben.
 - Neueste stabile Node-Version verwenden.

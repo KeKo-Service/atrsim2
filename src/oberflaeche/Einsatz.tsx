@@ -1,6 +1,7 @@
 import { findeGeraet } from '../logik/geraete'
 import { messwerte, pausiere, starte, tauscheFlasche, type Trupp, type TruppImEinsatz } from '../logik/trupp'
 import { Karte } from './Karte'
+import { SymbolPause, SymbolStart } from './symbole'
 
 interface Props {
   trupp: TruppImEinsatz
@@ -12,9 +13,7 @@ export function Einsatz({ trupp, jetzt, aendere }: Props) {
   const { phase, mitglieder } = trupp
   return (
     <>
-      <p className="kopfzeile">
-        {mitglieder.length}er-Trupp · {findeGeraet(trupp.geraetId).bezeichnung}
-      </p>
+      <p className="kopfzeile">{findeGeraet(trupp.geraetId).bezeichnung}</p>
       <ul className="karten">
         {mitglieder.map((m, i) => (
           <Karte
@@ -36,8 +35,7 @@ export function Einsatz({ trupp, jetzt, aendere }: Props) {
             aendere((t) => starte(t, zeit))
           }}
         >
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z" /></svg>
-          Start
+          <SymbolStart /> Start
         </button>
         <button
           disabled={phase !== 'laeuft'}
@@ -46,8 +44,7 @@ export function Einsatz({ trupp, jetzt, aendere }: Props) {
             aendere((t) => pausiere(t, zeit))
           }}
         >
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z" /></svg>
-          Pause
+          <SymbolPause /> Pause
         </button>
       </div>
     </>

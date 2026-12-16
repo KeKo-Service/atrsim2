@@ -49,6 +49,27 @@ body {
 }
 
 h2 { margin: 0; font-size: 1rem; }
+h2 small { font-weight: 400; font-size: 0.8rem; color: var(--text-leise); }
+
+/* Übungszeit und Hinweis, bleiben auch beim Scrollen sichtbar */
+.kopf {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px 12px;
+  width: 100%;
+  max-width: 1300px;
+  margin: 0 auto;
+  padding: 2px 0;
+  background: var(--grund);
+}
+.uebungsuhr { display: flex; align-items: center; gap: 12px; }
+.zeit { font-weight: 700; font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+.hinweis { font-size: 0.7rem; color: var(--text-leise); }
 
 button {
   min-height: 36px;
@@ -59,6 +80,7 @@ button {
   color: var(--text);
   font: inherit;
   font-weight: 600;
+  white-space: nowrap;
   cursor: pointer;
   touch-action: manipulation;
 }
@@ -117,19 +139,11 @@ button svg { width: 1.1em; height: 1.1em; fill: currentColor; vertical-align: -0
 .tausch svg { width: 24px; height: 24px; }
 .tausch:disabled { opacity: 0.25; }
 
-/* Bedienknöpfe am unteren Rand, in allen Spalten auf gleicher Höhe */
-.trupp > .zuruecksetzen { margin-top: auto; }
+/* Einsatzzeit direkt unter Start und Pause, Zurücksetzen am unteren Rand */
+.truppfuss { flex: 1; display: flex; flex-direction: column; gap: 5px; }
+.truppfuss button { margin-top: auto; }
+.einsatzzeit { text-align: center; white-space: nowrap; }
 
-.hinweis {
-  /* bleibt auch beim Scrollen sichtbar */
-  position: sticky;
-  bottom: 0;
-  padding: 2px 0;
-  background: var(--grund);
-  text-align: center;
-  font-size: 0.7rem;
-  color: var(--text-leise);
-}
 
 /* Handy im Querformat: schmale Spalten, wenig Höhe */
 @media (min-width: 600px) and (max-width: 999px) {
@@ -140,6 +154,13 @@ button svg { width: 1.1em; height: 1.1em; fill: currentColor; vertical-align: -0
 @media (max-height: 450px) and (orientation: landscape) {
   .trupp { gap: 4px; padding: 4px 5px; }
   button { min-height: 34px; }
+  .kopf { padding: 0; }
+  .kopf button { min-height: 30px; padding: 2px 8px; font-size: 0.85rem; }
+  /* spart eine Zeile: Einsatzzeit und Zurücksetzen nebeneinander */
+  .truppfuss { flex: none; flex-direction: row; align-items: center; justify-content: space-between; }
+  .truppfuss button { margin: 0 0 0 auto; flex: none; font-size: 0.8rem; }
+  .einsatzzeit { font-size: 0.62rem; line-height: 1.1; text-align: left; }
+  .einsatzzeit .zeit { display: block; font-size: 1rem; }
 }
 
 /* Tablet und PC: mehr Platz, größere Schrift */
@@ -155,6 +176,7 @@ button svg { width: 1.1em; height: 1.1em; fill: currentColor; vertical-align: -0
 /* Hochformat am Handy: Trupps untereinander */
 @media (max-width: 599px) {
   .trupps { grid-template-columns: 1fr; align-content: start; }
+  .uebungsuhr { flex: 1 1 100%; flex-direction: column; align-items: stretch; gap: 4px; }
   .geraeteart label { min-height: 36px; font-size: 0.95rem; }
   button { min-height: 44px; }
 }

@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 import { neuerTrupp, starte, waehleGeraet, waehleStaerke, weiter } from '../logik/trupp'
-import { leseTrupps } from './speicher'
+import { leseTrupps, leseUhr } from './speicher'
 
 const leer = [neuerTrupp(), neuerTrupp(), neuerTrupp()]
 
@@ -19,4 +19,12 @@ it.each([
   ['unbekannte Geräteart', JSON.stringify([{ phase: 'bereit', geraetId: 'weg' }, neuerTrupp(), neuerTrupp()])],
 ])('beginnt neu bei: %s', (_fall, text) => {
   expect(leseTrupps(text)).toEqual(leer)
+})
+
+it('stellt die Übungsuhr wieder her und beginnt bei unbrauchbarem Stand neu', () => {
+  const uhr = { laufzeitMs: 5000, gestartetUm: 1000 }
+  expect(leseUhr(JSON.stringify(uhr))).toEqual(uhr)
+  for (const text of [null, '{', 'null', '{"laufzeitMs":"x"}']) {
+    expect(leseUhr(text)).toEqual({ laufzeitMs: 0, gestartetUm: null })
+  }
 })
