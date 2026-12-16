@@ -10,11 +10,22 @@ function waehle<T>(auswahl: readonly T[], zufall: Zufallsquelle): T {
   return auswahl[Math.floor(zufall() * auswahl.length)]!
 }
 
-/** Anfangsdruck in ganzen bar. Werte unter der 90-%-Grenze sind gewollt (Übungsfehler). */
+/** Alle ganzen bar-Werte in einem Bereich, der als Anteil am Fülldruck angegeben ist */
+function druckwerte(geraet: Geraet, anteil: { min: number; max: number }): number[] {
+  const min = Math.round(geraet.fuelldruck * anteil.min)
+  const max = Math.round(geraet.fuelldruck * anteil.max)
+  return Array.from({ length: max - min + 1 }, (_, i) => min + i)
+}
+
+/**
+ * Anfangsdruck in ganzen bar: meist nah am Fülldruck, sonst ein Ausreißer nach unten oder oben.
+ * Werte unter der 90-%-Grenze sind gewollt (Übungsfehler).
+ */
 export function wuerfleAnfangsdruck(geraet: Geraet, zufall: Zufallsquelle): number {
-  const min = Math.round(geraet.fuelldruck * konfiguration.anfangsdruckAnteil.min)
-  const max = Math.round(geraet.fuelldruck * konfiguration.anfangsdruckAnteil.max)
-  return min + Math.floor(zufall() * (max - min + 1))
+  const { normal, ausreisser, ausreisserWahrscheinlichkeit } = konfiguration.anfangsdruck
+  const normaleWerte = druckwerte(geraet, normal)
+  if (zufall() >= ausreisserWahrscheinlichkeit) return waehle(normaleWerte, zufall)
+  return waehle(druckwerte(geraet, ausreisser).filter((druck) => !normaleWerte.includes(druck)), zufall)
 }
 
 /** Verbrauch in l/s für jedes Truppmitglied, mit Mindestabstand zueinander */
