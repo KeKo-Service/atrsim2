@@ -47,7 +47,7 @@ describe('Flaschentausch', () => {
     const vorher = beispiel()
     const nachher = tauscheFlasche(vorher, 1, () => 0) as TruppImEinsatz
     expect(nachher.mitglieder[0]).toEqual(vorher.mitglieder[0])
-    expect(nachher.mitglieder[1]).toEqual({ ...vorher.mitglieder[1], anfangsdruck: 255 })
+    expect(nachher.mitglieder[1]).toEqual({ ...vorher.mitglieder[1], anfangsdruck: 260 })
   })
 
   it('ist nach dem Start nicht mehr möglich, auch nicht in der Pause', () => {

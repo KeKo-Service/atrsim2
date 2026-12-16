@@ -42,9 +42,9 @@ describe('Druckverlauf', () => {
   })
 })
 
-it('Füllstand ist bei 115 % des Fülldrucks voll', () => {
-  expect(fuellstand(stahl1, 345)).toBeCloseTo(1, 9)
-  expect(fuellstand(stahl1, 172.5)).toBeCloseTo(0.5, 9)
+it('Füllstand ist bei 110 % des Fülldrucks voll', () => {
+  expect(fuellstand(stahl1, 330)).toBeCloseTo(1, 9)
+  expect(fuellstand(stahl1, 165)).toBeCloseTo(0.5, 9)
   expect(fuellstand(stahl1, 0)).toBe(0)
 })
 

@@ -87,7 +87,7 @@ unterscheiden sich in der Rechnung durch ihr Volumen (6 l bzw. 6,8 l).
 ```
 Luft [l]        = Volumen × Flaschenzahl × Druck ÷ 1,08
 Druck(t) [bar]  = Anfangsdruck − Q × t × 1,08 ÷ (Volumen × Flaschenzahl)      mindestens 0
-Balken [%]      = Druck ÷ (1,15 × Fülldruck)
+Balken [%]      = Druck ÷ (1,1 × Fülldruck)
 ```
 
 `t` ist die Laufzeit in Sekunden ohne Pausen. Gerechnet wird ungerundet, gerundet erst in der Anzeige.
@@ -113,14 +113,14 @@ Alle Grenzen stehen zentral in einer Konfigurationsdatei, nicht in der Oberfläc
 | Größe | Wert |
 |---|---|
 | Verbrauch Q | 0,80 bis 1,30 l/s in Schritten von 0,01; im Trupp nie doppelt, Mindestabstand 0,05 l/s; je Person konstant |
-| Anfangsdruck | zufällig je Person, Fülldruck ± 15 %, gleichmäßig verteilt, ganze bar (255 bis 345 bar bzw. 170 bis 230 bar) |
+| Anfangsdruck | zufällig je Person, gleichmäßig verteilt, ganze bar: 260 bis 330 bar, bei 200-bar-Flaschen im gleichen Verhältnis 173 bis 220 bar |
 | Namen | Vor- und Nachname getrennt aus eingebauten Listen, über alle laufenden Trupps ohne Doppelung |
 
-Durch die ± 15 % liegt etwa jede sechste Flasche unter der Grenze von 90 % (270 bzw. 180 bar). Wie oft das vorkommt,
-wird über die Abweichung eingestellt, eine eigene Fehlerquote gibt es nicht. Beim Flaschentausch wird genauso gewürfelt.
+Damit liegt etwa jede siebte Flasche unter der Grenze von 90 % (270 bzw. 180 bar). Wie oft das vorkommt,
+wird über diese Grenzen eingestellt, eine eigene Fehlerquote gibt es nicht. Beim Flaschentausch wird genauso gewürfelt.
 Ein zu niedriger Anfangsdruck wird **nirgends** angezeigt, markiert oder gemeldet.
 
-Der Balken ist erst bei 115 % des Fülldrucks voll (Altprogramm: etwa 110 %), damit auch 345 bar darstellbar sind.
+Der Balken ist wie im Altprogramm bei 110 % des Fülldrucks voll, also bei 330 bzw. 220 bar.
 
 ### Zeit
 
@@ -154,7 +154,7 @@ Aufbau:
 src/
   logik/          reine Rechenlogik ohne React und ohne Browser-Zugriff, mit Unit-Tests
     geraete.ts      Liste der Gerätearten
-    konfiguration.ts Grenzen, Abweichung, Korrekturfaktor
+    konfiguration.ts Grenzen, Korrekturfaktor
     luft.ts         Druck, Luftmenge, Balken
     zufall.ts       Namen, Verbrauch, Anfangsdruck (Zufallsquelle austauschbar)
     trupp.ts        Zustände Auswahl → Bereit → Läuft ⇄ Pause → Beendet
@@ -187,7 +187,8 @@ Vom 15.12.2026, soweit nicht anders angegeben:
 - 200-bar-Flaschen haben 4 l. Die Luftmenge richtet sich nach Flaschenvolumen und zufällig gewähltem Druck.
 - Rot zeigt nur an, dass der Trupp einsatzbereit ist bzw. die Zeit läuft.
 - Keine Warnstufen. Bei 0 bar stoppt die Simulation.
-- Anfangsdruck je Person zufällig, Abweichung etwa 15 % nach oben und unten.
+- Anfangsdruck je Person zufällig. Grenzen am 16.12.2026 von ± 15 % auf 260 bis 330 bar geändert, 200 bar im gleichen
+  Verhältnis.
 - Kein Flaschentausch nach dem Start; dafür den Trupp zurücksetzen.
 - Kein Zeitraffer, keine Einsatzzeit, kein Rückzugsdruck.
 - Simulation läuft bei gesperrtem Handy weiter und übersteht ein Neuladen.

@@ -12,8 +12,9 @@ function waehle<T>(auswahl: readonly T[], zufall: Zufallsquelle): T {
 
 /** Anfangsdruck in ganzen bar. Werte unter der 90-%-Grenze sind gewollt (Übungsfehler). */
 export function wuerfleAnfangsdruck(geraet: Geraet, zufall: Zufallsquelle): number {
-  const spanne = Math.round(geraet.fuelldruck * konfiguration.anfangsdruckAbweichung)
-  return geraet.fuelldruck - spanne + Math.floor(zufall() * (2 * spanne + 1))
+  const min = Math.round(geraet.fuelldruck * konfiguration.anfangsdruckAnteil.min)
+  const max = Math.round(geraet.fuelldruck * konfiguration.anfangsdruckAnteil.max)
+  return min + Math.floor(zufall() * (max - min + 1))
 }
 
 /** Verbrauch in l/s für jedes Truppmitglied, mit Mindestabstand zueinander */
