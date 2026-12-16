@@ -22,10 +22,15 @@ function druckwerte(geraet: Geraet, anteil: { min: number; max: number }): numbe
  * Werte unter der 90-%-Grenze sind gewollt (Übungsfehler).
  */
 export function wuerfleAnfangsdruck(geraet: Geraet, zufall: Zufallsquelle): number {
-  const { normal, ausreisser, ausreisserWahrscheinlichkeit } = konfiguration.anfangsdruck
-  const normaleWerte = druckwerte(geraet, normal)
-  if (zufall() >= ausreisserWahrscheinlichkeit) return waehle(normaleWerte, zufall)
-  return waehle(druckwerte(geraet, ausreisser).filter((druck) => !normaleWerte.includes(druck)), zufall)
+  const k = konfiguration.anfangsdruck
+  const normaleWerte = druckwerte(geraet, k.normal)
+  const ausreisser = druckwerte(geraet, k.ausreisser).filter((druck) => !normaleWerte.includes(druck))
+  const mindestdruck = geraet.fuelldruck * k.mindestanteil
+
+  const wurf = zufall()
+  if (wurf < k.zuNiedrigWahrscheinlichkeit) return waehle(ausreisser.filter((druck) => druck < mindestdruck), zufall)
+  if (wurf < k.ausreisserWahrscheinlichkeit) return waehle(ausreisser.filter((druck) => druck >= mindestdruck), zufall)
+  return waehle(normaleWerte, zufall)
 }
 
 /** Verbrauch in l/s für jedes Truppmitglied, mit Mindestabstand zueinander */

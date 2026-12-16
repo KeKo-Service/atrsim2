@@ -121,12 +121,12 @@ Alle Grenzen stehen zentral in einer Konfigurationsdatei, nicht in der Oberfläc
 |---|---|
 | Verbrauch Q | 0,80 bis 1,30 l/s in Schritten von 0,01; im Trupp nie doppelt, Mindestabstand 0,05 l/s; je Person konstant |
 | Anfangsdruck, 80 % der Flaschen | üblicher Bereich, Fülldruck ± 3 %: 291 bis 309 bar bzw. 194 bis 206 bar |
-| Anfangsdruck, 20 % der Flaschen | Ausreißer darunter oder darüber: 260 bis 330 bar bzw. 173 bis 220 bar |
+| Anfangsdruck, 14 % der Flaschen | zulässiger Ausreißer: 270 bis 290 oder 310 bis 330 bar bzw. 180 bis 193 oder 207 bis 220 bar |
+| Anfangsdruck, 6 % der Flaschen | zu niedrig: 260 bis 269 bar bzw. 173 bis 179 bar |
 | Namen | Vor- und Nachname getrennt aus eingebauten Listen, über alle laufenden Trupps ohne Doppelung |
 
-Gewürfelt wird je Person, gleichmäßig verteilt innerhalb des Bereichs, in ganzen bar. Rund 4 % aller Flaschen liegen
-damit unter der Grenze von 90 % (270 bzw. 180 bar). Wie oft das vorkommt, wird über die Wahrscheinlichkeit der
-Ausreißer und ihre untere Grenze eingestellt. Beim Flaschentausch wird genauso gewürfelt.
+Gewürfelt wird je Person, gleichmäßig verteilt innerhalb des Bereichs, in ganzen bar. Beim Flaschentausch wird genauso
+gewürfelt. Zu niedrig heißt: unter 90 % des Fülldrucks (270 bzw. 180 bar).
 Ein zu niedriger Anfangsdruck wird **nirgends** angezeigt, markiert oder gemeldet.
 
 Der Balken ist wie im Altprogramm bei 110 % des Fülldrucks voll, also bei 330 bzw. 220 bar.
@@ -208,4 +208,5 @@ Vom 15.12.2026, soweit nicht anders angegeben:
 - Bei 0 bar stoppt der ganze Trupp, nicht nur die betroffene Person.
 - Verbrauch je Person konstant, 0,80 bis 1,30 l/s, im Trupp mindestens 0,05 l/s Unterschied.
 - 16.12.2026: Der Zusatz „kein Einsatzmittel für den Ernstfall“ entfällt in der Anwendung.
-- 16.12.2026: Ausreißer beim Anfangsdruck nur noch bei etwa 20 % der Flaschen, sonst nah am Fülldruck.
+- 16.12.2026: Ausreißer beim Anfangsdruck nur noch bei etwa 20 % der Flaschen, sonst nah am Fülldruck. Davon 6 % aller
+  Flaschen unter der 90-%-Grenze.

@@ -11,6 +11,10 @@ export const konfiguration = {
     ausreisser: { min: 260 / 300, max: 330 / 300 },
     /** So oft liegt der Druck außerhalb des üblichen Bereichs. */
     ausreisserWahrscheinlichkeit: 0.2,
+    /** Darunter gilt die Flasche bei Einsatzbeginn als nicht ausreichend gefüllt: unter 270 bar */
+    mindestanteil: 0.9,
+    /** So oft ist die Flasche nicht ausreichend gefüllt. In den Ausreißern enthalten. */
+    zuNiedrigWahrscheinlichkeit: 0.06,
   },
 
   /** Bei diesem Vielfachen des Fülldrucks ist der Füllstandsbalken voll. */
