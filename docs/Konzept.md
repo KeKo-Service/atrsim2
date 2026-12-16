@@ -89,10 +89,13 @@ unterscheiden sich in der Rechnung durch ihr Volumen (6 l bzw. 6,8 l).
 ### Formeln
 
 ```
-Luft [l]        = Volumen × Flaschenzahl × Druck ÷ 1,08
-Druck(t) [bar]  = Anfangsdruck − Q × t × 1,08 ÷ (Volumen × Flaschenzahl)      mindestens 0
+Luft [l]        = Volumen × Flaschenzahl × Druck ÷ Korrekturfaktor
+Druck(t) [bar]  = Anfangsdruck − Q × t × Korrekturfaktor ÷ (Volumen × Flaschenzahl)      mindestens 0
 Balken [%]      = Druck ÷ (1,1 × Fülldruck)
 ```
+
+Der Korrekturfaktor beträgt 1,08 bei 300-bar-Geräten (wie im Altprogramm) und 1,01 bei 200-bar-Geräten (Lernunterlage
+der Landesfeuerwehrschule Hessen; sie nennt für 300 bar etwa 1,1).
 
 `t` ist die Laufzeit in Sekunden ohne Pausen. Gerechnet wird ungerundet, gerundet erst in der Anzeige.
 
@@ -158,7 +161,7 @@ Aufbau:
 src/
   logik/          reine Rechenlogik ohne React und ohne Browser-Zugriff, mit Unit-Tests
     geraete.ts      Liste der Gerätearten
-    konfiguration.ts Grenzen, Korrekturfaktor
+    konfiguration.ts Grenzen der Zufallswerte, Balken
     luft.ts         Druck, Luftmenge, Balken
     zufall.ts       Namen, Verbrauch, Anfangsdruck (Zufallsquelle austauschbar)
     uhr.ts          Stoppuhr für Einsatz- und Übungszeit
@@ -199,7 +202,7 @@ Vom 15.12.2026, soweit nicht anders angegeben:
 - Simulation läuft bei gesperrtem Handy weiter und übersteht ein Neuladen.
 - Pakete aus Abschnitt 5 freigegeben.
 - Neueste stabile Node-Version verwenden.
-- Fester Korrekturfaktor ÷ 1,08 für alle Gerätearten.
+- Fester Korrekturfaktor je Geräteart: 1,08 bei 300 bar, seit 16.12.2026 1,01 bei 200 bar.
 - Bei 0 bar stoppt der ganze Trupp, nicht nur die betroffene Person.
 - Verbrauch je Person konstant, 0,80 bis 1,30 l/s, im Trupp mindestens 0,05 l/s Unterschied.
 - 16.12.2026: Der Zusatz „kein Einsatzmittel für den Ernstfall“ entfällt in der Anwendung.

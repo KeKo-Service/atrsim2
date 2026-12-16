@@ -3,7 +3,7 @@ import { konfiguration } from './konfiguration'
 
 /** Liter Atemluft je bar Flaschendruck */
 function literJeBar(geraet: Geraet): number {
-  return (geraet.flaschenvolumen * geraet.flaschen) / konfiguration.korrekturfaktor
+  return (geraet.flaschenvolumen * geraet.flaschen) / geraet.korrekturfaktor
 }
 
 /** Verfügbare Luft in Litern */
