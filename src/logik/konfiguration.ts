@@ -3,8 +3,15 @@ export const konfiguration = {
   /** Luftverbrauch je Person in Hundertstel l/s, ganzzahlig gegen Rundungsfehler. */
   verbrauchHundertstel: { min: 80, max: 130, mindestabstand: 5 },
 
-  /** Grenzen des Anfangsdrucks als Anteil am Fülldruck: 260 bis 330 bar bei 300 bar Fülldruck. */
-  anfangsdruckAnteil: { min: 260 / 300, max: 330 / 300 },
+  /** Anfangsdruck, Grenzen als Anteil am Fülldruck. Angaben in bar gelten für 300 bar Fülldruck. */
+  anfangsdruck: {
+    /** Üblicher Bereich: 291 bis 309 bar */
+    normal: { min: 0.97, max: 1.03 },
+    /** Äußerste Grenzen der Ausreißer: 260 bis 330 bar */
+    ausreisser: { min: 260 / 300, max: 330 / 300 },
+    /** So oft liegt der Druck außerhalb des üblichen Bereichs. */
+    ausreisserWahrscheinlichkeit: 0.2,
+  },
 
   /** Bei diesem Vielfachen des Fülldrucks ist der Füllstandsbalken voll. */
   balkenVoll: 1.1,

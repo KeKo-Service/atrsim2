@@ -12,23 +12,25 @@ function fester(saat: number): Zufallsquelle {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296
   }
 }
-const fastEins = () => 1 - Number.EPSILON
 
 describe('Anfangsdruck', () => {
   it.each([
-    ['300-stahl-1', 260, 330],
-    ['200-2', 173, 220],
-  ])('%s liegt zwischen %i und %i bar', (id, min, max) => {
-    expect(wuerfleAnfangsdruck(findeGeraet(id), () => 0)).toBe(min)
-    expect(wuerfleAnfangsdruck(findeGeraet(id), fastEins)).toBe(max)
-  })
-
-  it('liegt etwa in jedem siebten Fall unter der 90-%-Grenze', () => {
+    ['300-stahl-1', { normal: [291, 309], ausreisser: [260, 290, 310, 330] }],
+    ['200-2', { normal: [194, 206], ausreisser: [173, 193, 207, 220] }],
+  ])('%s hält die Grenzen ein', (id, erwartet) => {
+    const geraet = findeGeraet(id)
     const zufall = fester(1)
-    const druecke = Array.from({ length: 20000 }, () => wuerfleAnfangsdruck(findeGeraet('300-stahl-1'), zufall))
-    const anteil = druecke.filter((d) => d < 270).length / druecke.length
-    expect(anteil).toBeGreaterThan(0.13)
-    expect(anteil).toBeLessThan(0.155)
+    const druecke = Array.from({ length: 20000 }, () => wuerfleAnfangsdruck(geraet, zufall))
+    const [nMin, nMax] = erwartet.normal as [number, number]
+    const ausreisser = druecke.filter((d) => d < nMin || d > nMax)
+    expect(Math.min(...druecke)).toBe(erwartet.ausreisser[0])
+    expect(Math.max(...druecke)).toBe(erwartet.ausreisser[3])
+    for (const d of erwartet.ausreisser) expect(ausreisser).toContain(d)
+    expect(ausreisser.length / druecke.length).toBeGreaterThan(0.19)
+    expect(ausreisser.length / druecke.length).toBeLessThan(0.21)
+    const zuNiedrig = druecke.filter((d) => d < geraet.fuelldruck * 0.9).length / druecke.length
+    expect(zuNiedrig).toBeGreaterThan(0.03)
+    expect(zuNiedrig).toBeLessThan(0.05)
   })
 })
 
