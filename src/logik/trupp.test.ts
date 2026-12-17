@@ -1,21 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import {
-  aktualisiere, messwerte, neuerTrupp, pausiere, starte, tauscheFlasche, waehleGeraet, waehleStaerke, weiter,
-  type TruppImEinsatz, type Truppstaerke,
-} from './trupp'
+import { aktualisiere, messwerte, pausiere, setzeTruppZurueck, starte, stelleTruppAuf, tauscheFlasche, type Trupp } from './trupp'
 import { laufzeit } from './uhr'
 
 const T0 = 1_000_000
 
-function bereit(staerke: Truppstaerke = 2): TruppImEinsatz {
-  const trupp = weiter(waehleGeraet(waehleStaerke(neuerTrupp(), staerke), '300-stahl-1'), [], Math.random)
-  if (trupp.phase === 'auswahl') throw new Error('Trupp nicht bereit')
-  return trupp
-}
-
 /** Trupp mit den Werten aus dem Screenshot */
-function beispiel(): TruppImEinsatz {
+function beispiel(): Trupp {
   return {
+    funkrufname: 'Trupp 1',
     phase: 'bereit',
     geraetId: '300-stahl-1',
     mitglieder: [
@@ -26,27 +18,32 @@ function beispiel(): TruppImEinsatz {
     gestartetUm: null,
   }
 }
-const druck = (t: TruppImEinsatz, i: number, jetzt: number) => messwerte(t, t.mitglieder[i]!, jetzt).druck
+const druck = (t: Trupp, i: number, jetzt: number) => messwerte(t, t.mitglieder[i]!, jetzt).druck
 
-describe('Auswahl', () => {
-  it('verlangt erst die Truppstärke, dann das Gerät, dann „Weiter“', () => {
-    const leer = neuerTrupp()
-    expect(waehleGeraet(leer, '300-stahl-1')).toBe(leer)
-    const nurStaerke = waehleStaerke(leer, 2)
-    expect(weiter(nurStaerke, [], Math.random)).toBe(nurStaerke)
+describe('Aufstellen', () => {
+  it.each([2, 3])('stellt einen %ier-Trupp mit einem Truppführer auf', (staerke) => {
+    const t = stelleTruppAuf('Florian 1', ['A', 'B', 'C'].slice(0, staerke), '300-stahl-1', Math.random)
+    expect(t.phase).toBe('bereit')
+    expect(t.funkrufname).toBe('Florian 1')
+    expect(t.mitglieder.map((m) => m.funktion)).toEqual(['TrpFü', ...Array(staerke - 1).fill('Trupp')])
   })
 
-  it.each([2, 3] as const)('stellt einen %ier-Trupp mit einem Truppführer auf', (staerke) => {
-    const t = bereit(staerke)
-    expect(t.phase).toBe('bereit')
-    expect(t.mitglieder.map((m) => m.funktion)).toEqual(['TrpFü', ...Array(staerke - 1).fill('Trupp')])
+  it('beginnt beim Zurücksetzen mit denselben Personen und frischen Flaschen neu', () => {
+    const vorher = pausiere(starte(beispiel(), T0), T0 + 60_000)
+    const neu = setzeTruppZurueck(vorher, () => 0)
+    expect(neu.phase).toBe('bereit')
+    expect(laufzeit(neu, T0 + 999_999)).toBe(0)
+    expect(neu.mitglieder.map((m) => [m.name, m.verbrauch, m.anfangsdruck])).toEqual([
+      ['A', 1.28, 260],
+      ['B', 0.81, 260],
+    ])
   })
 })
 
 describe('Flaschentausch', () => {
   it('ändert nur den Druck der gewählten Person', () => {
     const vorher = beispiel()
-    const nachher = tauscheFlasche(vorher, 1, () => 0) as TruppImEinsatz
+    const nachher = tauscheFlasche(vorher, 1, () => 0)
     expect(nachher.mitglieder[0]).toEqual(vorher.mitglieder[0])
     expect(nachher.mitglieder[1]).toEqual({ ...vorher.mitglieder[1], anfangsdruck: 260 })
   })
@@ -62,9 +59,9 @@ describe('Flaschentausch', () => {
 describe('Zeitverlauf', () => {
   it('verbraucht vor dem Start und während der Pause keine Luft', () => {
     expect(druck(beispiel(), 0, T0 + 1e6)).toBe(294)
-    const pause = pausiere(starte(beispiel(), T0), T0 + 60_000) as TruppImEinsatz
+    const pause = pausiere(starte(beispiel(), T0), T0 + 60_000)
     expect(druck(pause, 0, T0 + 900_000)).toBeCloseTo(294 - 13.824, 6)
-    const weiterhin = starte(pause, T0 + 900_000) as TruppImEinsatz
+    const weiterhin = starte(pause, T0 + 900_000)
     expect(druck(weiterhin, 0, T0 + 960_000)).toBeCloseTo(294 - 2 * 13.824, 6)
   })
 
@@ -74,13 +71,13 @@ describe('Zeitverlauf', () => {
   })
 
   it('verträgt eine zurückgestellte Uhr', () => {
-    expect(laufzeit(starte(beispiel(), T0) as TruppImEinsatz, T0 - 5000)).toBe(0)
+    expect(laufzeit(starte(beispiel(), T0), T0 - 5000)).toBe(0)
   })
 
   it('übersteht Speichern und Laden als JSON', () => {
     const laeuft = starte(beispiel(), T0)
-    const geladen = JSON.parse(JSON.stringify(laeuft)) as TruppImEinsatz
-    expect(druck(geladen, 1, T0 + 60_000)).toBe(druck(laeuft as TruppImEinsatz, 1, T0 + 60_000))
+    const geladen = JSON.parse(JSON.stringify(laeuft))
+    expect(druck(geladen, 1, T0 + 60_000)).toBe(druck(laeuft, 1, T0 + 60_000))
   })
 })
 
@@ -89,7 +86,7 @@ describe('Ende', () => {
     const laeuft = starte(beispiel(), T0)
     expect(aktualisiere(laeuft, T0 + 1_275_000)).toBe(laeuft)
     // Erst eine Stunde später wieder aktiv: Es zählt der Zeitpunkt der Erschöpfung.
-    const ende = aktualisiere(laeuft, T0 + 3_600_000) as TruppImEinsatz
+    const ende = aktualisiere(laeuft, T0 + 3_600_000)
     expect(ende.phase).toBe('beendet')
     expect(druck(ende, 0, T0 + 3_600_000)).toBeCloseTo(0, 6)
     expect(druck(ende, 1, T0 + 3_600_000)).toBeCloseTo(268 - (0.81 * 1276.04 * 1.08) / 6, 1)

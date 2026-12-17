@@ -1,10 +1,9 @@
-import { findeGeraet } from '../logik/geraete'
-import { messwerte, pausiere, starte, tauscheFlasche, type Trupp, type TruppImEinsatz } from '../logik/trupp'
+import { messwerte, pausiere, starte, tauscheFlasche, type Trupp } from '../logik/trupp'
 import { Karte } from './Karte'
 import { SymbolPause, SymbolStart } from './symbole'
 
 interface Props {
-  trupp: TruppImEinsatz
+  trupp: Trupp
   jetzt: number
   aendere: (aktion: (trupp: Trupp) => Trupp) => void
 }
@@ -13,11 +12,10 @@ export function Einsatz({ trupp, jetzt, aendere }: Props) {
   const { phase, mitglieder } = trupp
   return (
     <>
-      <p className="kopfzeile">{findeGeraet(trupp.geraetId).bezeichnung}</p>
       <ul className="karten">
         {mitglieder.map((m, i) => (
           <Karte
-            key={m.name}
+            key={i}
             mitglied={m}
             werte={messwerte(trupp, m, jetzt)}
             // Rot heißt nur: einsatzbereit bzw. Zeit läuft. Es sagt nichts über den Druck aus.
