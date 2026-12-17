@@ -1,25 +1,62 @@
 import { geraete } from '../logik/geraete'
-import { neuerTrupp, type Trupp } from '../logik/trupp'
+import { MAX_TRUPPS, neuePlanung, type Planung } from '../logik/planung'
+import type { Trupp } from '../logik/trupp'
 import { neueUhr, type Uhr } from '../logik/uhr'
+import type { Zufallsquelle } from '../logik/zufall'
 
-const SCHLUESSEL_TRUPPS = 'atrsim2.trupps.v1'
+/** Ohne Trupps wird die Übung gerade eingerichtet. */
+export interface Zustand {
+  planung: Planung
+  trupps: Trupp[] | null
+}
+
+const SCHLUESSEL_ZUSTAND = 'atrsim2.zustand.v2'
 const SCHLUESSEL_UEBUNG = 'atrsim2.uebung.v1'
-const ANZAHL_TRUPPS = 3
 
-const neueTrupps = (): Trupp[] => Array.from({ length: ANZAHL_TRUPPS }, neuerTrupp)
+const istBekanntesGeraet = (id: unknown) => geraete.some((g) => g.id === id)
+const istText = (wert: unknown) => typeof wert === 'string'
 
-/** Liest einen gespeicherten Stand. Passt er nicht (mehr) zur Anwendung, beginnt die Auswahl neu. */
-export function leseTrupps(text: string | null): Trupp[] {
-  if (text === null) return neueTrupps()
+function istPlanung(p: Planung): boolean {
+  return (
+    (p.anzahl === null || (Number.isInteger(p.anzahl) && p.anzahl >= 1 && p.anzahl <= MAX_TRUPPS)) &&
+    (p.geraetId === null || istBekanntesGeraet(p.geraetId)) &&
+    Array.isArray(p.trupps) &&
+    p.trupps.length === MAX_TRUPPS &&
+    p.trupps.every(
+      (t) =>
+        istText(t?.funkrufname) &&
+        (t.staerke === 2 || t.staerke === 3) &&
+        Array.isArray(t.namen) &&
+        t.namen.length === 3 &&
+        t.namen.every(istText),
+    )
+  )
+}
+
+function istTrupp(t: Trupp): boolean {
+  return (
+    istText(t?.funkrufname) &&
+    istBekanntesGeraet(t.geraetId) &&
+    typeof t.laufzeitMs === 'number' &&
+    Array.isArray(t.mitglieder) &&
+    t.mitglieder.length >= 2
+  )
+}
+
+/** Liest einen gespeicherten Stand. Passt er nicht (mehr) zur Anwendung, beginnt die Einrichtung neu. */
+export function leseZustand(text: string | null, zufall: Zufallsquelle = Math.random): Zustand {
+  const neu = (): Zustand => ({ planung: neuePlanung(zufall), trupps: null })
+  if (text === null) return neu()
   try {
-    const trupps = JSON.parse(text) as Trupp[]
+    const z = JSON.parse(text) as Zustand
+    const trupps = z.trupps
     const brauchbar =
-      Array.isArray(trupps) &&
-      trupps.length === ANZAHL_TRUPPS &&
-      trupps.every((t) => (t.phase === 'auswahl' && t.geraetId === null) || geraete.some((g) => g.id === t.geraetId))
-    return brauchbar ? trupps : neueTrupps()
+      istPlanung(z.planung) &&
+      (trupps === null ||
+        (Array.isArray(trupps) && trupps.length >= 1 && trupps.length <= MAX_TRUPPS && trupps.every(istTrupp)))
+    return brauchbar ? z : neu()
   } catch {
-    return neueTrupps()
+    return neu()
   }
 }
 
@@ -52,7 +89,7 @@ function lege(schluessel: string, wert: unknown): void {
   }
 }
 
-export const ladeTrupps = () => leseTrupps(hole(SCHLUESSEL_TRUPPS))
-export const speichereTrupps = (trupps: Trupp[]) => lege(SCHLUESSEL_TRUPPS, trupps)
+export const ladeZustand = () => leseZustand(hole(SCHLUESSEL_ZUSTAND))
+export const speichereZustand = (zustand: Zustand) => lege(SCHLUESSEL_ZUSTAND, zustand)
 export const ladeUebung = () => leseUhr(hole(SCHLUESSEL_UEBUNG))
 export const speichereUebung = (uhr: Uhr) => lege(SCHLUESSEL_UEBUNG, uhr)

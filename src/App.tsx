@@ -1,18 +1,25 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type CSSProperties } from 'react'
+import { findeGeraet } from './logik/geraete'
+import { stelleTruppsAuf, type Planung } from './logik/planung'
 import { aktualisiere, type Trupp } from './logik/trupp'
-import { ladeTrupps, ladeUebung, speichereTrupps, speichereUebung } from './oberflaeche/speicher'
+import { Einrichtung } from './oberflaeche/Einrichtung'
+import { ladeUebung, ladeZustand, speichereUebung, speichereZustand } from './oberflaeche/speicher'
 import { Truppspalte } from './oberflaeche/Truppspalte'
 import { Uebungsuhr } from './oberflaeche/Uebungsuhr'
 
 const ANZEIGETAKT_MS = 250
 
+/** Höchstens drei Spalten, vier Trupps als zwei mal zwei */
+const spaltenFuer = (anzahl: number) => (anzahl === 4 ? 2 : Math.min(anzahl, 3))
+
 export function App() {
-  const [trupps, setTrupps] = useState(ladeTrupps)
+  const [zustand, setZustand] = useState(ladeZustand)
   const [uebung, setUebung] = useState(ladeUebung)
   const [jetzt, setJetzt] = useState(Date.now)
-  const uhrLaeuft = uebung.gestartetUm !== null || trupps.some((t) => t.phase === 'laeuft')
+  const { planung, trupps } = zustand
+  const uhrLaeuft = uebung.gestartetUm !== null || (trupps ?? []).some((t) => t.phase === 'laeuft')
 
-  useEffect(() => speichereTrupps(trupps), [trupps])
+  useEffect(() => speichereZustand(zustand), [zustand])
   useEffect(() => speichereUebung(uebung), [uebung])
 
   // Der Takt frischt nur die Anzeige auf, gerechnet wird mit der vergangenen Zeit.
@@ -21,9 +28,10 @@ export function App() {
     const takt = () => {
       const zeit = Date.now()
       setJetzt(zeit)
-      setTrupps((alle) => {
-        const neu = alle.map((t) => aktualisiere(t, zeit))
-        return neu.some((t, i) => t !== alle[i]) ? neu : alle
+      setZustand((z) => {
+        if (!z.trupps) return z
+        const neu = z.trupps.map((t) => aktualisiere(t, zeit))
+        return neu.some((t, i) => t !== z.trupps![i]) ? { ...z, trupps: neu } : z
       })
     }
     takt()
@@ -35,29 +43,43 @@ export function App() {
     }
   }, [uhrLaeuft])
 
-  const aendere = (index: number, aktion: (trupp: Trupp) => Trupp) =>
-    setTrupps((alle) => alle.map((t, i) => (i === index ? aktion(t) : t)))
+  const setPlanung = (neu: Planung) => setZustand((z) => ({ ...z, planung: neu }))
 
-  const vergebeneNamen = trupps.flatMap((t) => (t.phase === 'auswahl' ? [] : t.mitglieder.map((m) => m.name)))
+  const starteUebung = () => {
+    const aufgestellt = stelleTruppsAuf(planung, Math.random)
+    if (aufgestellt) setZustand((z) => ({ ...z, trupps: aufgestellt }))
+  }
+
+  const neueUebung = () => {
+    const begonnen = (trupps ?? []).some((t) => t.phase !== 'bereit')
+    if (begonnen && !confirm('Übung beenden und neu einrichten? Die Eingaben bleiben erhalten.')) return
+    setZustand((z) => ({ ...z, trupps: null }))
+  }
+
+  const aendereTrupp = (index: number, aktion: (trupp: Trupp) => Trupp) =>
+    setZustand((z) => (z.trupps ? { ...z, trupps: z.trupps.map((t, i) => (i === index ? aktion(t) : t)) } : z))
 
   return (
     <>
       <header className="kopf">
         <Uebungsuhr uhr={uebung} jetzt={jetzt} setUhr={setUebung} />
+        {trupps && (
+          <>
+            <span className="kopf-geraet">{findeGeraet(trupps[0]!.geraetId).bezeichnung}</span>
+            <button onClick={neueUebung}>Neue Übung</button>
+          </>
+        )}
         <span className="hinweis">ATrSim2 – nur für Ausbildung und Übung</span>
       </header>
-      <main className="trupps">
-        {trupps.map((trupp, i) => (
-          <Truppspalte
-            key={i}
-            nummer={i + 1}
-            trupp={trupp}
-            jetzt={jetzt}
-            vergebeneNamen={vergebeneNamen}
-            aendere={(aktion) => aendere(i, aktion)}
-          />
-        ))}
-      </main>
+      {trupps ? (
+        <main className="trupps" style={{ '--spalten': spaltenFuer(trupps.length) } as CSSProperties}>
+          {trupps.map((trupp, i) => (
+            <Truppspalte key={i} trupp={trupp} jetzt={jetzt} aendere={(aktion) => aendereTrupp(i, aktion)} />
+          ))}
+        </main>
+      ) : (
+        <Einrichtung planung={planung} setPlanung={setPlanung} onStart={starteUebung} />
+      )}
     </>
   )
 }

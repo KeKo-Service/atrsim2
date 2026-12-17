@@ -3,12 +3,14 @@
   --grund: #14171a;
   --flaeche: #23282d;
   --knopf: #39414a;
+  --rahmen: #4a535c;
   --text: #f2f4f5;
   --text-leise: #b6bec6;
   --aktiv: #ff6347;
   --ruhe: #aab3bb;
   --auf-karte: #16181a;
   --balken: #0b5a4c;
+  --fokus: #6cb6ff;
   font: 16px/1.25 system-ui, sans-serif;
 }
 
@@ -29,47 +31,8 @@ body {
     env(safe-area-inset-bottom) max(6px, env(safe-area-inset-left));
 }
 
-.trupps {
-  flex: 1;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
-  width: 100%;
-  max-width: 1300px;
-  margin: 0 auto;
-}
-
-.trupp {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  padding: 5px;
-  background: var(--flaeche);
-  border-radius: 8px;
-}
-
-h2 { margin: 0; font-size: 1rem; }
+h2 { margin: 0; font-size: 1rem; overflow-wrap: anywhere; }
 h2 small { font-weight: 400; font-size: 0.8rem; color: var(--text-leise); }
-
-/* Übungszeit und Hinweis, bleiben auch beim Scrollen sichtbar */
-.kopf {
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 2px 12px;
-  width: 100%;
-  max-width: 1300px;
-  margin: 0 auto;
-  padding: 2px 0;
-  background: var(--grund);
-}
-.uebungsuhr { display: flex; align-items: center; gap: 12px; }
-.zeit { font-weight: 700; font-size: 1.15rem; font-variant-numeric: tabular-nums; }
-.hinweis { font-size: 0.7rem; color: var(--text-leise); }
 
 button {
   min-height: 36px;
@@ -86,25 +49,95 @@ button {
 }
 button:disabled { opacity: 0.4; cursor: default; }
 button[aria-pressed='true'], .haupt:enabled { background: var(--text); color: var(--auf-karte); }
-button:focus-visible, label:focus-within { outline: 2px solid #6cb6ff; outline-offset: 1px; }
+button:focus-visible, label:focus-within, input:focus-visible { outline: 2px solid var(--fokus); outline-offset: 1px; }
 button svg { width: 1.1em; height: 1.1em; fill: currentColor; vertical-align: -0.2em; }
 
 .knopfreihe { display: flex; gap: 5px; }
 .knopfreihe button { flex: 1; }
 
-.geraeteart { margin: 0; padding: 0; border: 0; min-width: 0; }
-.geraeteart:disabled { opacity: 0.45; }
-.geraeteart legend { padding: 0; font-size: 0.8rem; color: var(--text-leise); }
-.geraeteart label {
+/* Kopf mit Übungszeit und Hinweis, bleibt auch beim Scrollen sichtbar */
+.kopf {
+  position: sticky;
+  top: 0;
+  z-index: 1;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
-  min-height: 28px;
-  font-size: 0.8rem;
+  gap: 2px 12px;
+  width: 100%;
+  max-width: 1300px;
+  margin: 0 auto;
+  padding: 2px 0;
+  background: var(--grund);
 }
-.geraeteart input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--text); }
+.uebungsuhr { display: flex; align-items: center; gap: 12px; }
+.zeit { font-weight: 700; font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+.kopf-geraet { font-size: 0.8rem; color: var(--text-leise); }
+.hinweis { margin-left: auto; font-size: 0.7rem; color: var(--text-leise); }
 
-.kopfzeile { margin: 0; font-size: 0.72rem; color: var(--text-leise); }
+/* Einrichtung */
+.einrichtung {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  max-width: 1300px;
+  margin: 0 auto;
+}
+.schritt { min-width: 0; margin: 0; padding: 6px 8px 8px; border: 0; border-radius: 8px; background: var(--flaeche); }
+.schritt > h2, .schritt > legend { float: left; width: 100%; margin: 0 0 6px; padding: 0; font-size: 1rem; font-weight: 700; }
+.schritt-kopf { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+.schritt-kopf h2 { margin: 0; }
+.anzahl { clear: both; max-width: 420px; }
+.geraeteart label { clear: both; display: flex; align-items: center; gap: 8px; min-height: 34px; }
+.geraeteart input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--text); }
+.plaene { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 6px; }
+.plan {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  margin: 0;
+  padding: 4px 6px 6px;
+  border: 1px solid var(--rahmen);
+  border-radius: 6px;
+}
+.plan legend { padding: 0 4px; font-weight: 700; }
+.feld { display: flex; flex-direction: column; gap: 2px; font-size: 0.75rem; color: var(--text-leise); }
+input[type='text'] {
+  width: 100%;
+  min-height: 36px;
+  padding: 4px 8px;
+  border: 1px solid var(--rahmen);
+  border-radius: 6px;
+  background: var(--grund);
+  color: var(--text);
+  font: inherit;
+  /* unter 16 px vergrößern manche Handys beim Tippen die Seite */
+  font-size: 16px;
+}
+input::placeholder { color: #7d868f; }
+.uebung-starten { position: sticky; bottom: 4px; min-height: 44px; font-size: 1.05rem; box-shadow: 0 0 0 4px var(--grund); }
+
+/* Trupps im Einsatz */
+.trupps {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(var(--spalten, 3), minmax(0, 1fr));
+  gap: 6px;
+  width: 100%;
+  max-width: 1300px;
+  margin: 0 auto;
+}
+.trupp {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  padding: 5px;
+  background: var(--flaeche);
+  border-radius: 8px;
+}
 
 .karten { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; }
 .karte {
@@ -144,25 +177,6 @@ button svg { width: 1.1em; height: 1.1em; fill: currentColor; vertical-align: -0
 .truppfuss button { margin-top: auto; }
 .einsatzzeit { text-align: center; white-space: nowrap; }
 
-
-/* Handy im Querformat: schmale Spalten, wenig Höhe */
-@media (min-width: 600px) and (max-width: 999px) {
-  .beschriftung { display: none; }
-  .geraeteart label { font-size: 0.7rem; min-height: 27px; }
-  .kopfzeile { font-size: 0.66rem; }
-}
-@media (max-height: 450px) and (orientation: landscape) {
-  .trupp { gap: 4px; padding: 4px 5px; }
-  button { min-height: 34px; }
-  .kopf { padding: 0; }
-  .kopf button { min-height: 30px; padding: 2px 8px; font-size: 0.85rem; }
-  /* spart eine Zeile: Einsatzzeit und Zurücksetzen nebeneinander */
-  .truppfuss { flex: none; flex-direction: row; align-items: center; justify-content: space-between; }
-  .truppfuss button { margin: 0 0 0 auto; flex: none; font-size: 0.8rem; }
-  .einsatzzeit { font-size: 0.62rem; line-height: 1.1; text-align: left; }
-  .einsatzzeit .zeit { display: block; font-size: 1rem; }
-}
-
 /* Tablet und PC: mehr Platz, größere Schrift */
 @media (min-width: 1000px) and (min-height: 560px) {
   :root { font-size: 19px; }
@@ -173,10 +187,28 @@ button svg { width: 1.1em; height: 1.1em; fill: currentColor; vertical-align: -0
   .geraeteart label { min-height: 38px; }
 }
 
+/* Handy im Querformat: schmale Spalten, wenig Höhe */
+@media (min-width: 600px) and (max-width: 999px) {
+  .beschriftung { display: none; }
+}
+@media (max-height: 450px) and (orientation: landscape) {
+  .trupp { gap: 4px; padding: 4px 5px; }
+  button { min-height: 34px; }
+  .kopf { padding: 0; }
+  .kopf button { min-height: 30px; padding: 2px 8px; font-size: 0.85rem; }
+  .geraeteart label { min-height: 30px; }
+  /* spart eine Zeile: Einsatzzeit und Zurücksetzen nebeneinander */
+  .truppfuss { flex: none; flex-direction: row; align-items: center; justify-content: space-between; }
+  .truppfuss button { margin: 0 0 0 auto; flex: none; font-size: 0.8rem; }
+  .einsatzzeit { font-size: 0.62rem; line-height: 1.1; text-align: left; }
+  .einsatzzeit .zeit { display: block; font-size: 1rem; }
+}
+
 /* Hochformat am Handy: Trupps untereinander */
 @media (max-width: 599px) {
   .trupps { grid-template-columns: 1fr; align-content: start; }
   .uebungsuhr { flex: 1 1 100%; flex-direction: column; align-items: stretch; gap: 4px; }
-  .geraeteart label { min-height: 36px; font-size: 0.95rem; }
+  .hinweis { margin-left: 0; }
   button { min-height: 44px; }
+  .geraeteart label { min-height: 40px; }
 }

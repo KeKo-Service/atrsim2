@@ -1,7 +1,7 @@
 import { findeGeraet } from './geraete'
 import { druckNach, fuellstand, luftmenge, zeitBisLeer } from './luft'
-import { laufzeit, pausiereUhr, starteUhr, type Uhr } from './uhr'
-import { wuerfleAnfangsdruck, wuerfleNamen, wuerfleVerbraeuche, type Zufallsquelle } from './zufall'
+import { laufzeit, neueUhr, pausiereUhr, starteUhr, type Uhr } from './uhr'
+import { wuerfleAnfangsdruck, wuerfleVerbraeuche, type Zufallsquelle } from './zufall'
 
 export type Truppstaerke = 2 | 3
 
@@ -14,25 +14,17 @@ export interface Mitglied {
   anfangsdruck: number
 }
 
-export interface TruppInAuswahl {
-  phase: 'auswahl'
-  staerke: Truppstaerke | null
-  geraetId: string | null
-}
-
-/** Die enthaltene Uhr ist die Einsatzzeit. Sie läuft nur in der Phase „laeuft“. */
-export interface TruppImEinsatz extends Uhr {
+/**
+ * Ein Trupp im Einsatz als reiner Datenzustand, als JSON speicherbar. Die enthaltene Uhr ist die Einsatzzeit; sie läuft
+ * nur in der Phase „laeuft“. Alle Funktionen geben einen neuen Zustand zurück; eine in der aktuellen Phase nicht
+ * erlaubte Aktion lässt ihn unverändert. Zeitpunkte (`jetzt`) sind ms wie von Date.now().
+ */
+export interface Trupp extends Uhr {
+  funkrufname: string
   phase: 'bereit' | 'laeuft' | 'pause' | 'beendet'
   geraetId: string
   mitglieder: Mitglied[]
 }
-
-/**
- * Reiner Datenzustand, als JSON speicherbar. Alle Funktionen geben einen neuen Zustand zurück;
- * eine in der aktuellen Phase nicht erlaubte Aktion lässt ihn unverändert.
- * Zeitpunkte (`jetzt`) sind ms wie von Date.now().
- */
-export type Trupp = TruppInAuswahl | TruppImEinsatz
 
 export interface Messwerte {
   druck: number
@@ -40,27 +32,18 @@ export interface Messwerte {
   fuellstand: number
 }
 
-export function neuerTrupp(): TruppInAuswahl {
-  return { phase: 'auswahl', staerke: null, geraetId: null }
-}
-
-export function waehleStaerke(trupp: Trupp, staerke: Truppstaerke): Trupp {
-  return trupp.phase === 'auswahl' ? { ...trupp, staerke } : trupp
-}
-
-/** Erst möglich, wenn die Truppstärke gewählt ist */
-export function waehleGeraet(trupp: Trupp, geraetId: string): Trupp {
-  if (trupp.phase !== 'auswahl' || trupp.staerke === null) return trupp
-  return { ...trupp, geraetId: findeGeraet(geraetId).id }
-}
-
-/** „Weiter“: würfelt die Truppmitglieder aus. */
-export function weiter(trupp: Trupp, vergebeneNamen: readonly string[], zufall: Zufallsquelle): Trupp {
-  if (trupp.phase !== 'auswahl' || trupp.staerke === null || trupp.geraetId === null) return trupp
-  const geraet = findeGeraet(trupp.geraetId)
-  const namen = wuerfleNamen(trupp.staerke, vergebeneNamen, zufall)
-  const verbraeuche = wuerfleVerbraeuche(trupp.staerke, zufall)
+/** Stellt einen einsatzbereiten Trupp auf. Der erste Name ist der Truppführer. */
+export function stelleTruppAuf(
+  funkrufname: string,
+  namen: readonly string[],
+  geraetId: string,
+  zufall: Zufallsquelle,
+): Trupp {
+  const geraet = findeGeraet(geraetId)
+  const verbraeuche = wuerfleVerbraeuche(namen.length, zufall)
   return {
+    ...neueUhr(),
+    funkrufname,
     phase: 'bereit',
     geraetId: geraet.id,
     mitglieder: namen.map((name, i) => ({
@@ -69,8 +52,17 @@ export function weiter(trupp: Trupp, vergebeneNamen: readonly string[], zufall: 
       verbrauch: verbraeuche[i]!,
       anfangsdruck: wuerfleAnfangsdruck(geraet, zufall),
     })),
-    laufzeitMs: 0,
-    gestartetUm: null,
+  }
+}
+
+/** Neuer Durchgang mit denselben Personen und demselben Verbrauch: frische Flaschen, Einsatzzeit auf null */
+export function setzeTruppZurueck(trupp: Trupp, zufall: Zufallsquelle): Trupp {
+  const geraet = findeGeraet(trupp.geraetId)
+  return {
+    ...trupp,
+    ...neueUhr(),
+    phase: 'bereit',
+    mitglieder: trupp.mitglieder.map((m) => ({ ...m, anfangsdruck: wuerfleAnfangsdruck(geraet, zufall) })),
   }
 }
 
@@ -110,7 +102,7 @@ export function aktualisiere(trupp: Trupp, jetzt: number): Trupp {
 }
 
 /** Anzeigewerte eines Mitglieds, ungerundet. Vorher `aktualisiere` aufrufen. */
-export function messwerte(trupp: TruppImEinsatz, mitglied: Mitglied, jetzt: number): Messwerte {
+export function messwerte(trupp: Trupp, mitglied: Mitglied, jetzt: number): Messwerte {
   const geraet = findeGeraet(trupp.geraetId)
   const druck = druckNach(geraet, mitglied.anfangsdruck, mitglied.verbrauch, laufzeit(trupp, jetzt) / 1000)
   return { druck, luft: luftmenge(geraet, druck), fuellstand: fuellstand(geraet, druck) }
