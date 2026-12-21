@@ -1,7 +1,7 @@
 import react from '@vitejs/plugin-react'
 import { execSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
-import { defineConfig } from 'vite'
+import { defineConfig, type Plugin } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
 const { version } = JSON.parse(readFileSync('./package.json', 'utf8')) as { version: string }
@@ -18,15 +18,27 @@ function commit(): string {
   }
 }
 
+/** Legt version.json neben die Seite, damit sich prüfen lässt, welcher Stand ausgeliefert wird */
+const versionsdatei: Plugin = {
+  name: 'versionsdatei',
+  generateBundle() {
+    this.emitFile({
+      type: 'asset',
+      fileName: 'version.json',
+      source: `${JSON.stringify({ version, commit: commit() }, null, 2)}\n`,
+    })
+  },
+}
+
 export default defineConfig({
   define: {
     __APP_VERSION__: JSON.stringify(version),
-    __APP_COMMIT__: JSON.stringify(commit()),
   },
   // Relative Pfade, damit die Seite auch in einem Unterverzeichnis läuft.
   base: './',
   plugins: [
     react(),
+    versionsdatei,
     VitePWA({
       // Eine neue Version wird erst nach dem Schließen der Anwendung aktiv, nie mitten in einer Übung.
       registerType: 'prompt',

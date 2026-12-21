@@ -75,20 +75,7 @@ export function App() {
             <button onClick={neueUebung}>Neue Übung</button>
           </>
         )}
-        <span className="hinweis">
-          ATrSim2 – nur für Ausbildung und Übung ·{' '}
-          <span title="Version und Commit">
-            {__APP_VERSION__} · {__APP_COMMIT__}
-          </span>
-          {rechtliches.map((link) => (
-            <span key={link.text}>
-              {' · '}
-              <a href={link.url} target="_blank" rel="noopener">
-                {link.text}
-              </a>
-            </span>
-          ))}
-        </span>
+        <span className="hinweis">ATrSim2 – nur für Ausbildung und Übung</span>
       </header>
       {trupps ? (
         <main className="trupps" style={{ '--spalten': spaltenFuer(trupps.length) } as CSSProperties}>
@@ -99,6 +86,17 @@ export function App() {
       ) : (
         <Einrichtung planung={planung} setPlanung={setPlanung} onStart={starteUebung} />
       )}
+      <footer className="fuss">
+        ATrSim2 Version {__APP_VERSION__}
+        {rechtliches.map((link) => (
+          <span key={link.text}>
+            {' · '}
+            <a href={link.url} target="_blank" rel="noopener">
+              {link.text}
+            </a>
+          </span>
+        ))}
+      </footer>
     </>
   )
 }

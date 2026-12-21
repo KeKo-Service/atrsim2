@@ -231,3 +231,5 @@ Vom 15.12.2026, soweit nicht anders angegeben:
   beim Bauen einstellbar und fehlen ohne Angabe.
 - 21.12.2026: Logo im Stil des Altprogramms neu gezeichnet (Schriftzug ATrSim2, vereinfachtes Atemschutzgerät),
   Quelle `docs/logo/atrsim2.svg`, Symbole mit `scripts/symbole.mjs`.
+- 21.12.2026: Versionen Haupt.Neben.Korrektur, beginnend bei 2.0.0, erhöht nur vor einer Bereitstellung, mit
+  `CHANGELOG.md` und Markierung in Git. Version am Seitenende, Commit nur in `version.json`.
