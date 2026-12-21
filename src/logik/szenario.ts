@@ -73,6 +73,8 @@ export interface SzenarioWahl {
   schwerpunkte: string[]
   mayday: boolean
   anhang: boolean
+  /** Ganzes Drehbuch als ein druckfertiges Dokument */
+  druck: boolean
   besonderheiten: string
 }
 
@@ -97,6 +99,7 @@ export function standardWahl(funkrufnamen: string[], flaschen: Flaschen = 'beide
     schwerpunkte: [...schwerpunkte.slice(0, 2)],
     mayday: false,
     anhang: true,
+    druck: true,
     besonderheiten: '',
   }
 }
@@ -192,7 +195,9 @@ ${liste([...(wahl.funkregeln.length > 0 ? wahl.funkregeln : []), 'Gegensprechen 
       ? `Hänge nach den Karten einmal an: Musterfunksprüche für die wichtigsten Meldungen mit den Funkrufnamen von oben, einen kurzen Beobachtungsbogen für die Übungsleitung (worauf bei ASÜ und Funk zu achten ist) und Fragen für die Nachbesprechung.`
       : '',
 
-    `Antworte auf Deutsch. Gib jede Karte als Tabelle aus, die ausgedruckt auf eine DIN-A4-Seite passt. Wenn du Dateien erzeugen kannst, erstelle zusätzlich ein PDF mit einer Karte pro Seite.`,
+    wahl.druck
+      ? `Antworte auf Deutsch. Gib das ganze Drehbuch als ein zusammenhängendes, druckfertiges Dokument aus: ${eineKarte ? 'die Karte' : 'alle Karten der Reihe nach, jede auf einer eigenen DIN-A4-Seite (Hochformat, Seitenumbruch zwischen den Karten)'}${wahl.anhang ? ', danach der Anhang' : ''}. Es gibt keine getrennten Fassungen für Übungsleitung und Trupps: Alle Beteiligten dürfen das ganze Drehbuch sehen, auch die Einlagen der Übungsleitung stehen offen darin. Wenn du Dateien erzeugen kannst, erstelle das Drehbuch als PDF oder Word-Dokument; sonst gib es so aus, dass es sich direkt ausdrucken lässt (Tabellen, klare Seitenumbrüche).`
+      : `Antworte auf Deutsch. Gib jede Karte als Tabelle aus, die ausgedruckt auf eine DIN-A4-Seite passt. Wenn du Dateien erzeugen kannst, erstelle zusätzlich ein PDF mit einer Karte pro Seite.`,
   ]
 
   return abschnitte.filter(Boolean).join('\n\n')

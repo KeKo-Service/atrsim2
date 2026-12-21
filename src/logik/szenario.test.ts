@@ -63,3 +63,14 @@ it('fängt leere und unsinnige Angaben ab', () => {
   expect(prompt).not.toContain('- Besonderheiten:')
   expect(GEMISCHT).toBeTruthy()
 })
+
+it('liefert auf Wunsch das ganze Drehbuch als ein Dokument zum Ausdrucken', () => {
+  const mitDruck = baueSzenarioPrompt({ ...standardWahl(['Trupp 1']), karten: 3 })
+  expect(mitDruck).toContain('ganze Drehbuch als ein zusammenhängendes, druckfertiges Dokument')
+  expect(mitDruck).toContain('jede auf einer eigenen DIN-A4-Seite')
+  expect(mitDruck).toContain('danach der Anhang')
+  expect(mitDruck).toContain('keine getrennten Fassungen')
+  const ohne = baueSzenarioPrompt({ ...standardWahl(['Trupp 1']), druck: false })
+  expect(ohne).not.toContain('druckfertiges Dokument')
+  expect(ohne).toContain('eine DIN-A4-Seite passt')
+})

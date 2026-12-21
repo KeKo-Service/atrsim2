@@ -80,13 +80,31 @@ export function Szenario() {
     })
 
   const kopiere = async () => {
+    // Die Zwischenablage-Schnittstelle gibt es nur über https oder localhost; sonst über die markierte Textbox.
     try {
-      await navigator.clipboard.writeText(prompt)
-      setKopiert(true)
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(prompt)
+        setKopiert(true)
+        return
+      }
     } catch {
-      const feld = document.getElementById('prompt') as HTMLTextAreaElement | null
-      feld?.select()
-      alert('Kopieren nicht möglich. Der Text ist markiert und kann von Hand kopiert werden.')
+      // weiter mit dem zweiten Weg
+    }
+    const feld = document.getElementById('prompt') as HTMLTextAreaElement | null
+    if (!feld) return
+    feld.focus()
+    feld.select()
+    let geklappt = false
+    try {
+      geklappt = document.execCommand('copy')
+    } catch {
+      geklappt = false
+    }
+    if (geklappt) {
+      feld.setSelectionRange(0, 0)
+      setKopiert(true)
+    } else {
+      alert('Kopieren nicht möglich. Der Text ist markiert und kann von Hand kopiert werden (Strg+C bzw. lange tippen).')
     }
   }
 
@@ -290,6 +308,13 @@ export function Szenario() {
           </span>
           <Haken an={wahl.anhang} setze={(anhang) => aendere({ anhang })}>
             Anhang: Musterfunksprüche, Beobachtungsbogen, Fragen zur Nachbesprechung
+          </Haken>
+        </fieldset>
+
+        <fieldset className="schritt auswahl">
+          <legend>Ausgabe</legend>
+          <Haken an={wahl.druck} setze={(druck) => aendere({ druck })}>
+            Ganzes Drehbuch zum Ausdrucken: ein Dokument, eine Karte pro DIN-A4-Seite, für alle offen
           </Haken>
         </fieldset>
 

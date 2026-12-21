@@ -8,6 +8,9 @@ Versionen nach dem Schema Haupt.Neben.Korrektur. ATrSim2 ist die Neuauflage von 
   eigenem Zugang, Trupps je Fahrzeug, wie viele Trupps gleichzeitig in ATrSim2 laufen, Zeitspalten für 1 und 2
   Flaschen, Funkregeln der Übung, mehrere Karten auf einmal, weitere Einlagen (Funkabbruch, Ablösung, undeutliche
   Meldungen) und ein abwählbarer Anhang mit Musterfunksprüchen.
+- „Prompt kopieren“ funktioniert auch ohne https (z. B. selbst gehostet im eigenen Netz).
+- Auswahl „Ganzes Drehbuch zum Ausdrucken“: die KI liefert alle Karten und den Anhang als ein Dokument, eine Karte pro
+  DIN-A4-Seite, ohne getrennte Fassungen für Übungsleitung und Trupps.
 - Bis zu neun Trupps (drei Fahrzeuge mit je einer Überwachungstafel für drei Trupps). Gespeicherte Eingaben mit sechs
   Trupps bleiben erhalten.
 - Knopf „Alles zurücksetzen“: in der Übung alle Trupps und die Übungszeit auf 0 (gleiche Personen, neu ausgeloste
