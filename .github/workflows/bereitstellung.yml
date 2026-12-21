@@ -7,8 +7,6 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: pages
@@ -18,12 +16,26 @@ jobs:
   bauen:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: npm
+      - name: Version prüfen
+        id: version
+        # Eine Version gehört zu genau einem Commit. Wurde sie schon für einen anderen Commit bereitgestellt,
+        # muss sie vorher erhöht werden.
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          markiert="$(git ls-remote origin "refs/tags/v$version" | cut -f1)"
+          if [ -n "$markiert" ] && [ "$markiert" != "$GITHUB_SHA" ]; then
+            echo "::error::v$version gehört schon zu Commit ${markiert::7}. Bitte die Version in package.json erhöhen."
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
       - run: npm ci
       - run: npm test
       - run: npm run build
@@ -40,9 +52,30 @@ jobs:
   bereitstellen:
     needs: bauen
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.bereitstellung.outputs.page_url }}
     steps:
       - id: bereitstellung
         uses: actions/deploy-pages@v5
+
+  markieren:
+    needs: [bauen, bereitstellen]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Bereitgestellten Commit mit der Version markieren
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.bauen.outputs.version }}
+        run: |
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v$VERSION" >/dev/null 2>&1; then
+            echo "v$VERSION ist bereits gesetzt."
+          else
+            gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/v$VERSION" -f sha="$GITHUB_SHA" >/dev/null
+            echo "v$VERSION gesetzt auf ${GITHUB_SHA::7}."
+          fi

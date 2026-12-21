@@ -1,0 +1,18 @@
+# Änderungen
+
+Versionen nach dem Schema Haupt.Neben.Korrektur. ATrSim2 ist die Neuauflage von ATrSim und beginnt bei 2.0.0.
+
+## 2.0.0 – noch nicht veröffentlicht
+
+Erste Fassung von ATrSim2.
+
+- Übung einrichten: 1 bis 6 Trupps, ein Flaschentyp für alle, je Trupp Funkrufname, 2er- oder 3er-Trupp und Namen
+  (zufällig vorbelegt oder selbst eingetragen)
+- Gerätearten: 200 bar mit 2 Flaschen, 300 bar mit 6 l Stahl oder 6,8 l Composite, je 1 oder 2 Flaschen
+- Luftverbrauch je Person zwischen 0,80 und 1,30 l/s, im Trupp unterschiedlich
+- Anfangsdruck meist nah am Fülldruck, mit Ausreißern; etwa 6 % der Flaschen absichtlich zu niedrig gefüllt, ohne
+  Warnung
+- Flaschentausch vor dem Start, Start und Pause je Trupp, Einsatzzeit je Trupp, eigene Übungszeit
+- Stopp des Trupps, sobald die erste Flasche leer ist
+- Läuft bei gesperrtem Handy weiter und übersteht ein Neuladen
+- Installierbar und offline nutzbar (PWA), neues Logo

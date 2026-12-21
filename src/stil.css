@@ -74,7 +74,10 @@ button svg { width: 1.1em; height: 1.1em; fill: currentColor; vertical-align: -0
 .zeit { font-weight: 700; font-size: 1.15rem; font-variant-numeric: tabular-nums; }
 .kopf-geraet { font-size: 0.8rem; color: var(--text-leise); }
 .hinweis { margin-left: auto; font-size: 0.7rem; color: var(--text-leise); }
-.hinweis a { color: inherit; }
+
+/* Version und rechtliche Links am Seitenende */
+.fuss { padding: 6px 0 4px; text-align: center; font-size: 0.7rem; color: var(--text-leise); }
+.fuss a { color: inherit; }
 
 /* Einrichtung */
 .einrichtung {
@@ -119,6 +122,8 @@ input[type='text'] {
 }
 input::placeholder { color: #7d868f; }
 .uebung-starten { position: sticky; bottom: 4px; min-height: 44px; font-size: 1.05rem; box-shadow: 0 0 0 4px var(--grund); }
+/* deckend statt durchscheinend, damit darunter liegende Einträge nicht durchscheinen */
+.uebung-starten:disabled { opacity: 1; background: var(--flaeche); color: #6b737b; }
 
 /* Trupps im Einsatz */
 .trupps {

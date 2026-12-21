@@ -18,7 +18,8 @@ App installieren und funktioniert danach auch ohne Netz.
 - Start, Pause und Einsatzzeit je Trupp, dazu eine eigene Übungszeit
 - Keine Anmeldung, kein Server, keine Cookies, kein Tracking. Eingaben bleiben im Browser-Tab.
 
-Rechenmodell, Annahmen und Quellen stehen in [docs/Konzept.md](docs/Konzept.md).
+Rechenmodell, Annahmen und Quellen stehen in [docs/Konzept.md](docs/Konzept.md), die Änderungen je Version in
+[CHANGELOG.md](CHANGELOG.md).
 
 ## Entwicklung
 

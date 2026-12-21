@@ -15,9 +15,24 @@ gh workflow run Bereitstellung --ref main
 ```
 
 oder auf GitHub unter Actions, „Bereitstellung“, „Run workflow“. Der Workflow lehnt andere Branches ab, führt Tests
-und Build aus und gibt Version und Commit in der Zusammenfassung aus. Dieselben Angaben stehen in der Anwendung oben
-rechts, z. B. „ATrSim2 Version 2.0.0 (1dcd897)“; so lässt sich prüfen, ob die Seite dem Stand von `main` entspricht. Ein lokal gebauter Stand mit nicht
-committeten Änderungen trägt den Zusatz `+lokal`.
+und Build aus, gibt Version und Commit in der Zusammenfassung aus und markiert den bereitgestellten Commit in Git mit
+der Version (z. B. `v2.1.0`).
+
+Die Anwendung zeigt am Seitenende die Version. Den Commit enthält die Datei `version.json` neben der Seite
+(z. B. https://atrsim2.keko-service.de/version.json); so lässt sich prüfen, ob die Seite dem Stand von `main`
+entspricht. Ein lokal gebauter Stand mit nicht committeten Änderungen trägt dort den Zusatz `+lokal`.
+
+## Versionen
+
+Zählweise Haupt.Neben.Korrektur, erhöht nur vor einer Bereitstellung, nicht bei jeder Änderung:
+
+- **Korrektur** (2.0.0 → 2.0.1): Fehler behoben, Kleinigkeit angepasst
+- **Neben** (2.0.1 → 2.1.0): neue Funktion
+- **Haupt**: bleibt 2, solange es ATrSim2 ist
+
+Vor jeder Bereitstellung die Version in `package.json` erhöhen (`npm version patch|minor --no-git-tag-version`) und
+die Änderungen in `CHANGELOG.md` eintragen. Der Workflow bricht ab, wenn die Version schon zu einem anderen Commit
+gehört.
 
 ## Lokal testen
 
