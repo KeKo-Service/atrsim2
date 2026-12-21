@@ -9,6 +9,12 @@ import { Uebungsuhr } from './oberflaeche/Uebungsuhr'
 
 const ANZEIGETAKT_MS = 250
 
+/** Rechtliche Angaben des jeweiligen Betreibers, beim Bauen gesetzt (siehe docs/Bereitstellung.md) */
+const rechtliches = [
+  { text: 'Impressum', url: import.meta.env.VITE_IMPRESSUM_URL },
+  { text: 'Datenschutz', url: import.meta.env.VITE_DATENSCHUTZ_URL },
+].filter((link) => link.url)
+
 /** Höchstens drei Spalten, vier Trupps als zwei mal zwei */
 const spaltenFuer = (anzahl: number) => (anzahl === 4 ? 2 : Math.min(anzahl, 3))
 
@@ -73,9 +79,15 @@ export function App() {
           ATrSim2 – nur für Ausbildung und Übung ·{' '}
           <span title="Version und Commit">
             {__APP_VERSION__} · {__APP_COMMIT__}
-          </span>{' '}
-          · <a href="https://keko-service.de/impressum/" target="_blank" rel="noopener">Impressum</a> ·{' '}
-          <a href="https://keko-service.de/datenschutz/" target="_blank" rel="noopener">Datenschutz</a>
+          </span>
+          {rechtliches.map((link) => (
+            <span key={link.text}>
+              {' · '}
+              <a href={link.url} target="_blank" rel="noopener">
+                {link.text}
+              </a>
+            </span>
+          ))}
         </span>
       </header>
       {trupps ? (

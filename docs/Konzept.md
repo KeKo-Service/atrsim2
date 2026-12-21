@@ -195,14 +195,14 @@ auf seine Anweisung.
 | 1 | Projektgerüst und Rechenlogik mit Unit-Tests | Screenshot-Werte (1633, 1489, 1711 l) und alle Grenzen sind durch Tests belegt |
 | 2 | Oberfläche: Auswahl, Einsatz, Start/Pause, Tausch, Zurücksetzen, Übungshinweis | kompletter Ablauf mit drei Trupps im Handy-Querformat, auf Tablet und PC geprüft |
 | 3 | PWA: installierbar und offline | startet nach dem ersten Laden ohne Netz |
-| 4 | Veröffentlichung: Repository öffentlich, MIT-Lizenz, GitHub Pages | Seite unter HTTPS erreichbar, installierbar |
-| 5 | Google Play Store als Trusted Web Activity | Eintrag im Play Store, eigene Domain nötig |
+| 4 | Veröffentlichung: Repository öffentlich, MIT-Lizenz, GitHub Pages unter atrsim2.keko-service.de | Seite unter HTTPS erreichbar, installierbar |
+| 5 | Google Play Store als Trusted Web Activity | Eintrag im Play Store |
 
 ## 7. Noch offen
 
 - Datenschutzerklärung auf keko-service.de um GitHub Pages als Hoster ergänzen.
-- Play Store: Dafür braucht die Seite eine eigene Domain (z. B. eine Subdomain von keko-service.de), weil Google eine
-  Bestätigungsdatei im Hauptverzeichnis der Domain verlangt. Dazu ein Entwicklerkonto bei Google Play.
+- Play Store: Entwicklerkonto bei Google Play. Die Bestätigungsdatei (`/.well-known/assetlinks.json`) liegt dann im
+  Hauptverzeichnis von atrsim2.keko-service.de.
 
 ## 8. Entscheidungen
 
@@ -227,3 +227,5 @@ Vom 15.12.2026, soweit nicht anders angegeben:
 - 18.12.2026: Übung vorab einrichten, bis zu 6 Trupps, ein Flaschentyp für alle, echte Namen und Funkrufnamen möglich.
 - 21.12.2026: Veröffentlichung als Open Source im bestehenden Repository, MIT-Lizenz, Urheber KeKo-Service,
   Impressum und Datenschutz von keko-service.de. Screenshots des Altprogramms bleiben, es ist nicht mehr erhältlich.
+- 21.12.2026: Offizielle Adresse atrsim2.keko-service.de. Selbst hosten ist erlaubt; Impressum und Datenschutz sind
+  beim Bauen einstellbar und fehlen ohne Angabe.

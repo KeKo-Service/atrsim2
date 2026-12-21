@@ -27,6 +27,9 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+        env:
+          VITE_IMPRESSUM_URL: https://keko-service.de/impressum/
+          VITE_DATENSCHUTZ_URL: https://keko-service.de/datenschutz/
       - name: Version und Commit ausgeben
         run: echo "ATrSim2 $(node -p "require('./package.json').version"), Commit ${GITHUB_SHA::7}" | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/configure-pages@v6
