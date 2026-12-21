@@ -16,7 +16,9 @@ App installieren und funktioniert danach auch ohne Netz.
 - Der Anfangsdruck streut wie in der Praxis. Absichtlich ist auch manche Flasche zu niedrig gefüllt, ohne Warnung: Das
   sollen die Übenden selbst erkennen und die Flasche tauschen.
 - Start, Pause und Einsatzzeit je Trupp, dazu eine eigene Übungszeit
-- Keine Anmeldung, kein Server, keine Cookies, kein Tracking. Eingaben bleiben im Browser-Tab.
+- Keine Anmeldung, kein Server, keine Cookies. Eingaben bleiben im Browser-Tab und werden nie übertragen.
+- Die offizielle Adresse zählt Besuche mit dem eigenen Zähler von KeKo, ohne Cookies und ohne gespeicherte IP-Adressen
+  (gemeldet wird nur „geöffnet“, „Übung gestartet“, „neue Übung“). Selbst gebaute Fassungen zählen nichts.
 
 Rechenmodell, Annahmen und Quellen stehen in [docs/Konzept.md](docs/Konzept.md), die Änderungen je Version in
 [CHANGELOG.md](CHANGELOG.md).

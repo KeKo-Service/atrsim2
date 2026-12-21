@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { findeGeraet } from './logik/geraete'
 import { stelleTruppsAuf, type Planung } from './logik/planung'
 import { aktualisiere, type Trupp } from './logik/trupp'
@@ -27,6 +27,16 @@ export function App() {
 
   useEffect(() => speichereZustand(zustand), [zustand])
   useEffect(() => speichereUebung(uebung), [uebung])
+
+  // Der Besucherzähler sieht beim Öffnen „/“. Danach meldet die Anwendung nur den Wechsel zwischen Einrichtung und
+  // Übung, ohne Namen oder Werte. Fehlt der Zähler (selbst gehostet, offline), passiert nichts.
+  const inUebung = trupps !== null
+  const vorherInUebung = useRef(inUebung)
+  useEffect(() => {
+    if (vorherInUebung.current === inUebung) return
+    vorherInUebung.current = inUebung
+    window.kekoCounter?.page(inUebung ? '/uebung' : '/einrichtung')
+  }, [inUebung])
 
   // Der Takt frischt nur die Anzeige auf, gerechnet wird mit der vergangenen Zeit.
   useEffect(() => {

@@ -53,6 +53,10 @@ Installieren und offline nutzen geht nur über HTTPS, lokal also nicht.
 - Impressum und Datenschutz verlinkt die Anwendung nur, wenn beim Bauen `VITE_IMPRESSUM_URL` und
   `VITE_DATENSCHUTZ_URL` gesetzt sind. Die offizielle Bereitstellung setzt sie auf keko-service.de; die dortige
   Datenschutzerklärung muss GitHub Pages als Hoster nennen.
+- Den Besucherzähler des App-Admin (`appadmin.keko-service.de`, ohne Cookies, siehe dort
+  `docs/Kennzahlen-Besucher.md`) bindet die Anwendung nur ein, wenn `VITE_ZAEHLER_URL` und `VITE_ZAEHLER_SCHLUESSEL`
+  gesetzt sind. Der Schlüssel ist öffentlich; gezählt wird ohnehin nur von der eingetragenen Domain
+  atrsim2.keko-service.de. Die Datenschutzerklärung muss die Zählung nennen, bevor sie eingeschaltet wird.
 
 ## Eigene Domain (einmalig)
 

@@ -10,7 +10,8 @@ Atemschutzüberwachung.
 
 - Der Hinweis „Nur für Ausbildung und Übung“ steht dauerhaft sichtbar in der
   Anwendung.
-- Öffentlich, ohne Anmeldung, Benutzerkonten, Server-Datenbank, Tracking und Cookies.
+- Öffentlich, ohne Anmeldung, Benutzerkonten, Server-Datenbank und Cookies. Seit 21.12.2026 zählt die offizielle
+  Adresse Besuche mit dem Besucherzähler des KeKo App-Admin (ohne Cookies, ohne gespeicherte IP-Adressen).
 - Vor allem für das Handy im Querformat, auch für Tablet und PC. Offline nutzbar (PWA).
 - Deutsche Oberfläche, Zahlen mit Komma.
 
@@ -233,3 +234,7 @@ Vom 15.12.2026, soweit nicht anders angegeben:
   Quelle `docs/logo/atrsim2.svg`, Symbole mit `scripts/symbole.mjs`.
 - 21.12.2026: Versionen Haupt.Neben.Korrektur, beginnend bei 2.0.0, erhöht nur vor einer Bereitstellung, mit
   `CHANGELOG.md` und Markierung in Git. Version am Seitenende, Commit nur in `version.json`.
+- 21.12.2026: Nutzung zählen mit dem Besucherzähler des KeKo App-Admin (`counter.js`, keine Cookies, keine
+  gespeicherten IP-Adressen). Gemeldet werden nur die Ansichten `/` (geöffnet), `/uebung` (Übung gestartet) und
+  `/einrichtung` (neue Übung), nie Namen, Funkrufnamen oder Werte. Eingebunden nur, wenn beim Bauen
+  `VITE_ZAEHLER_URL` und `VITE_ZAEHLER_SCHLUESSEL` gesetzt sind.
