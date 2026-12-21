@@ -2,7 +2,11 @@
 
 Versionen nach dem Schema Haupt.Neben.Korrektur. ATrSim2 ist die Neuauflage von ATrSim und beginnt bei 2.0.0.
 
-## 2.0.0 – noch nicht veröffentlicht
+## 2.0.1 – 21.12.2026
+
+- Der Link „Datenschutz“ führt direkt zum Abschnitt über ATrSim2.
+
+## 2.0.0 – 21.12.2026
 
 Erste Fassung von ATrSim2.
 
