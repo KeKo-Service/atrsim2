@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Schrift: Noto Sans Bold Italic. Symbole erzeugen: node scripts/symbole.mjs <Pfad zu Chrome> -->
+  <rect width="512" height="512" fill="#fff"/>
+  <g transform="translate(0 -20)">
+  <text x="256" y="178" text-anchor="middle" font-family="Noto Sans" font-weight="700" font-style="italic"
+        font-size="86" letter-spacing="-2" fill="#111">ATrSim2</text>
+
+  <!-- Trageplatte und Schultergurte -->
+  <rect x="226" y="214" width="116" height="206" rx="18" fill="#2b2f33"/>
+  <path d="M244 222 C 212 250, 206 300, 214 344" fill="none" stroke="#111" stroke-width="16" stroke-linecap="round"/>
+  <path d="M324 222 C 356 250, 362 300, 354 344" fill="none" stroke="#111" stroke-width="16" stroke-linecap="round"/>
+  <rect x="214" y="380" width="140" height="18" rx="9" fill="#111"/>
+
+  <!-- Flasche, Ventil unten -->
+  <path d="M248 252 C 248 224, 320 224, 320 252 V 392 C 320 400, 314 404, 306 404 H 262 C 254 404, 248 400, 248 392 Z"
+        fill="#f6c400" stroke="#111" stroke-width="5"/>
+  <rect x="256" y="270" width="12" height="104" rx="6" fill="#fff" opacity=".55"/>
+  <rect x="274" y="404" width="20" height="18" fill="#555" stroke="#111" stroke-width="4"/>
+  <circle cx="284" cy="430" r="13" fill="#111"/>
+
+  <!-- Schlauch vom Druckminderer zur Maske, mit Manometer -->
+  <path d="M276 426 C 230 446, 186 420, 170 372" fill="none" stroke="#111" stroke-width="9" stroke-linecap="round"/>
+  <circle cx="214" cy="436" r="15" fill="#fff" stroke="#111" stroke-width="6"/>
+  <path d="M214 436 L 222 428" stroke="#d6342a" stroke-width="4" stroke-linecap="round"/>
+
+  <!-- Vollmaske -->
+  <path d="M120 262 C 120 228, 196 228, 196 262 V 326 C 196 362, 120 362, 120 326 Z" fill="#111"/>
+  <path d="M132 268 C 132 248, 184 248, 184 268 V 304 C 184 318, 132 318, 132 304 Z" fill="#9fc4d8"/>
+  <path d="M140 262 L 150 300" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".7"/>
+  <circle cx="158" cy="342" r="16" fill="#555" stroke="#111" stroke-width="5"/>
+  </g>
+</svg>

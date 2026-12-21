@@ -229,3 +229,5 @@ Vom 15.12.2026, soweit nicht anders angegeben:
   Impressum und Datenschutz von keko-service.de. Screenshots des Altprogramms bleiben, es ist nicht mehr erhältlich.
 - 21.12.2026: Offizielle Adresse atrsim2.keko-service.de. Selbst hosten ist erlaubt; Impressum und Datenschutz sind
   beim Bauen einstellbar und fehlen ohne Angabe.
+- 21.12.2026: Logo im Stil des Altprogramms neu gezeichnet (Schriftzug ATrSim2, vereinfachtes Atemschutzgerät),
+  Quelle `docs/logo/atrsim2.svg`, Symbole mit `scripts/symbole.mjs`.
