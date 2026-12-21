@@ -2,6 +2,11 @@
 
 Versionen nach dem Schema Haupt.Neben.Korrektur. ATrSim2 ist die Neuauflage von ATrSim und beginnt bei 2.0.0.
 
+## 2.1.0 – 21.12.2026
+
+- Die offizielle Adresse zählt Besuche mit dem eigenen Besucherzähler von KeKo, ohne Cookies und ohne gespeicherte
+  IP-Adressen. Gemeldet wird nur, ob die App geöffnet, eine Übung gestartet oder neu eingerichtet wurde.
+
 ## 2.0.1 – 21.12.2026
 
 - Der Link „Datenschutz“ führt direkt zum Abschnitt über ATrSim2.

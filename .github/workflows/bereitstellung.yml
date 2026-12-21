@@ -42,6 +42,9 @@ jobs:
         env:
           VITE_IMPRESSUM_URL: https://keko-service.de/impressum/
           VITE_DATENSCHUTZ_URL: https://keko-service.de/datenschutz/#atrsim2
+          # Besucherzähler im App-Admin, ohne Cookies; der Schlüssel ist öffentlich (steht im Quelltext der Seite).
+          VITE_ZAEHLER_URL: https://appadmin.keko-service.de/counter.js
+          VITE_ZAEHLER_SCHLUESSEL: fqjqtddt7mkrt5fh
       - name: Version und Commit ausgeben
         run: echo "ATrSim2 $(node -p "require('./package.json').version"), Commit ${GITHUB_SHA::7}" | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/configure-pages@v6

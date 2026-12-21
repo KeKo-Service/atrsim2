@@ -6,3 +6,8 @@ interface ImportMetaEnv {
   readonly VITE_IMPRESSUM_URL?: string
   readonly VITE_DATENSCHUTZ_URL?: string
 }
+
+/** Besucherzähler des Betreibers, nur vorhanden, wenn er beim Bauen eingebunden wurde (vite.config.ts) */
+interface Window {
+  kekoCounter?: { page(pfad: string): void }
+}
