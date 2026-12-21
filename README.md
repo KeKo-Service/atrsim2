@@ -4,7 +4,7 @@ Simulation von Atemschutztrupps für Ausbildung und Übung, zum Beispiel für di
 verbraucht Luft, der Flaschendruck sinkt in Echtzeit. ATrSim2 läuft im Browser auf Handy, Tablet und PC, lässt sich als
 App installieren und funktioniert danach auch ohne Netz.
 
-**Nur für Ausbildung und Übung.**
+**Nur für Ausbildung und Übung.** Online unter **https://atrsim2.keko-service.de**
 
 ![Sechs Trupps im Einsatz](docs/bild-einsatz.png)
 
@@ -35,7 +35,13 @@ Die Rechenlogik liegt ohne Abhängigkeit zur Oberfläche in `src/logik`, Grenzwe
 `src/logik/konfiguration.ts`, Gerätearten in `src/logik/geraete.ts`. Zur Veröffentlichung siehe
 [docs/Bereitstellung.md](docs/Bereitstellung.md).
 
+## Selbst hosten
+
+ATrSim2 darf jeder selbst betreiben. Die Anwendung besteht nur aus statischen Dateien und braucht keinen Server-Dienst.
+Wie man sie baut und eigene Links zu Impressum und Datenschutz einträgt, steht in
+[docs/Bereitstellung.md](docs/Bereitstellung.md#selbst-hosten).
+
 ## Lizenz
 
 [MIT](LICENSE) · KeKo-Service · [Impressum](https://keko-service.de/impressum/) ·
-[Datenschutz](https://keko-service.de/datenschutz/)
+[Datenschutz](https://keko-service.de/datenschutz/) (gelten für die Fassung unter atrsim2.keko-service.de)
