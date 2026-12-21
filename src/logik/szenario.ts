@@ -21,13 +21,6 @@ export const objekte = [
 export const schwierigkeiten = ['leicht', 'mittel', 'anspruchsvoll'] as const
 export type Schwierigkeit = (typeof schwierigkeiten)[number]
 
-export const flaschenwahl = [
-  { wert: 'beide', text: '1 und 2 Flaschen' },
-  { wert: 'eine', text: '1 Flasche' },
-  { wert: 'zwei', text: '2 Flaschen' },
-] as const
-export type Flaschen = (typeof flaschenwahl)[number]['wert']
-
 export const funkregeln = [
   'Mindestens den niedrigsten Druck im Trupp melden',
   'Bei An- und Abmeldung alle Namen nennen',
@@ -44,6 +37,8 @@ export const schwerpunkte = [
 ] as const
 
 export const MAX_FAHRZEUGE = 3
+/** Eine Überwachungstafel fasst drei Trupps */
+export const TRUPPS_JE_FAHRZEUG = 3
 export const MAX_KARTEN = 10
 
 /** Funkrufnamen im Einsatzstellenfunk (z. B. 2-m-Band oder TETRA im DMO) */
@@ -66,13 +61,10 @@ export interface SzenarioWahl {
   karten: number
   objekt: string
   schwierigkeit: Schwierigkeit
-  /** Bis alle Trupps mit 1 Flasche zurück sind, in Minuten */
+  /** Übungsdauer je Karte in Minuten, bis alle Trupps zurück sind */
   dauerMinuten: number
-  flaschen: Flaschen
   fahrzeuge: Fahrzeug[]
   trupps: SzenarioTrupp[]
-  /** So viele Trupps laufen gleichzeitig in ATrSim2 */
-  gleichzeitig: number
   funkregeln: string[]
   schwerpunkte: string[]
   mayday: boolean
@@ -86,19 +78,72 @@ export function neuesFahrzeug(i: number): Fahrzeug {
   return { bezeichnung: `Fahrzeug ${i + 1}`, einheitsfuehrer: '', asue: '' }
 }
 
-export function standardWahl(funkrufnamen: string[], flaschen: Flaschen = 'beide'): SzenarioWahl {
-  const fahrzeuge = [neuesFahrzeug(0), neuesFahrzeug(1)]
-  const namen = funkrufnamen.length > 0 ? funkrufnamen : ['Trupp 1', 'Trupp 2', 'Trupp 3']
+/**
+ * Verteilt Trupps der Reihe nach auf zwei (ab sieben Trupps drei) Fahrzeuge, höchstens drei je Fahrzeug.
+ * Bei einem einzigen Trupp gibt es ein Fahrzeug.
+ */
+export function verteileTrupps(namen: string[]): { fahrzeuge: Fahrzeug[]; trupps: SzenarioTrupp[] } {
+  const alle = namen.slice(0, MAX_FAHRZEUGE * TRUPPS_JE_FAHRZEUG)
+  const anzahl = Math.min(MAX_FAHRZEUGE, Math.max(alle.length > 1 ? 2 : 1, Math.ceil(alle.length / TRUPPS_JE_FAHRZEUG)))
+  const trupps: SzenarioTrupp[] = []
+  let naechster = 0
+  for (let f = 0; f < anzahl; f++) {
+    const groesse = Math.floor(alle.length / anzahl) + (f < alle.length % anzahl ? 1 : 0)
+    for (let k = 0; k < groesse; k++) trupps.push({ funkrufname: alle[naechster++]!, fahrzeug: f })
+  }
+  return { fahrzeuge: Array.from({ length: anzahl }, (_, i) => neuesFahrzeug(i)), trupps }
+}
+
+/** Ein Funkrufname „Trupp n“, den es in der Auswahl noch nicht gibt */
+function freierTruppname(trupps: SzenarioTrupp[], ab = trupps.length + 1): string {
+  const belegt = new Set(trupps.map((t) => t.funkrufname.trim()))
+  let n = ab
+  while (belegt.has(`Trupp ${n}`)) n++
+  return `Trupp ${n}`
+}
+
+/** Vorgabenamen „Trupp n“ nach der Reihenfolge durchzählen; eigene Funkrufnamen bleiben */
+function nummeriere(trupps: SzenarioTrupp[]): SzenarioTrupp[] {
+  return trupps.map((t, i) => (/^Trupp \d+$/.test(t.funkrufname.trim()) ? { ...t, funkrufname: `Trupp ${i + 1}` } : t))
+}
+
+/** Ändert die Zahl der Trupps eines Fahrzeugs (1 bis 3); vorhandene Namen bleiben, die Reihenfolge nach Fahrzeug */
+export function setzeTruppzahl(wahl: SzenarioWahl, fahrzeug: number, anzahl: number): SzenarioTrupp[] {
+  const ziel = Math.min(TRUPPS_JE_FAHRZEUG, Math.max(1, anzahl))
+  const ergebnis: SzenarioTrupp[] = []
+  wahl.fahrzeuge.forEach((_, f) => {
+    const eigene = wahl.trupps.filter((t) => t.fahrzeug === f)
+    if (f !== fahrzeug) return ergebnis.push(...eigene)
+    ergebnis.push(...eigene.slice(0, ziel))
+    while (ergebnis.filter((t) => t.fahrzeug === f).length < ziel) {
+      ergebnis.push({ funkrufname: freierTruppname([...wahl.trupps, ...ergebnis], wahl.trupps.length + 1), fahrzeug: f })
+    }
+  })
+  return nummeriere(ergebnis)
+}
+
+/** Ändert die Zahl der Fahrzeuge; neue bekommen einen Trupp, mit entfernten Fahrzeugen fallen ihre Trupps weg */
+export function setzeFahrzeugzahl(wahl: SzenarioWahl, anzahl: number): Pick<SzenarioWahl, 'fahrzeuge' | 'trupps'> {
+  const ziel = Math.min(MAX_FAHRZEUGE, Math.max(1, anzahl))
+  const fahrzeuge = Array.from({ length: ziel }, (_, i) => wahl.fahrzeuge[i] ?? neuesFahrzeug(i))
+  const trupps = wahl.trupps.filter((t) => t.fahrzeug < ziel)
+  for (let f = 0; f < ziel; f++) {
+    if (!trupps.some((t) => t.fahrzeug === f)) trupps.push({ funkrufname: freierTruppname(trupps), fahrzeug: f })
+  }
+  trupps.sort((a, b) => a.fahrzeug - b.fahrzeug)
+  return { fahrzeuge, trupps: nummeriere(trupps) }
+}
+
+export function standardWahl(funkrufnamen: string[]): SzenarioWahl {
+  const { fahrzeuge, trupps } = verteileTrupps(funkrufnamen.length > 0 ? funkrufnamen : ['Trupp 1', 'Trupp 2', 'Trupp 3', 'Trupp 4'])
   return {
     feuerwehr: '',
     karten: 1,
     objekt: GEMISCHT,
     schwierigkeit: 'mittel',
     dauerMinuten: 30,
-    flaschen,
     fahrzeuge,
-    trupps: namen.map((funkrufname, i) => ({ funkrufname, fahrzeug: i % fahrzeuge.length })),
-    gleichzeitig: namen.length,
+    trupps,
     funkregeln: [...funkregeln],
     schwerpunkte: [...schwerpunkte.slice(0, 2)],
     mayday: false,
@@ -115,19 +160,12 @@ const begrenze = (wert: number, min: number, max: number) => Math.min(max, Math.
 function fahrzeugZeile(f: Fahrzeug, i: number, trupps: string[]): string {
   const bezeichnung = f.bezeichnung.trim() || `Fahrzeug ${i + 1}`
   const ef = f.einheitsfuehrer.trim()
-  const einheitsfuehrer = ef ? `Einheitsführer „${ef}“` : `Einheitsführer ${bezeichnung}`
+  const einheitsfuehrer = ef ? `Einheitsführer „${ef}“` : `der Einheitsführer`
   const asue = f.asue.trim()
   const ueberwachung = asue
     ? `hat die Atemschutzüberwachung abgegeben an „${asue}“ (z. B. Melder oder Maschinist)`
     : 'macht die Atemschutzüberwachung selbst'
   return `${bezeichnung}: ${einheitsfuehrer} ${ueberwachung}; Trupps: ${trupps.length > 0 ? trupps.join(', ') : 'keine'}`
-}
-
-function zeitspalten(flaschen: Flaschen, dauer: number): string {
-  const lang = Math.round(dauer * 1.5)
-  if (flaschen === 'eine') return `eine Zeitspalte „1 Fl.“ für Geräte mit 1 Flasche (alle Trupps nach etwa ${dauer} Minuten zurück)`
-  if (flaschen === 'zwei') return `eine Zeitspalte „2 Fl.“ für Geräte mit 2 Flaschen (alle Trupps nach etwa ${lang} Minuten zurück)`
-  return `zwei Zeitspalten „1 Fl.“ und „2 Fl.“: dieselben Zeilen einmal für Geräte mit 1 Flasche (alle Trupps nach etwa ${dauer} Minuten zurück) und einmal für 2 Flaschen, dort entsprechend später (etwa ${lang} Minuten), weil die Luft länger reicht. Die ersten Anmeldungen haben in beiden Spalten dieselbe Zeit`
 }
 
 export function baueSzenarioPrompt(wahl: SzenarioWahl): string {
@@ -138,7 +176,6 @@ export function baueSzenarioPrompt(wahl: SzenarioWahl): string {
     .map((t) => ({ name: t.funkrufname.trim(), fahrzeug: Math.min(Math.max(t.fahrzeug, 0), fahrzeuge.length - 1) }))
     .filter((t) => t.name)
   const alleTrupps = trupps.length > 0 ? trupps : [{ name: 'Trupp 1', fahrzeug: 0 }]
-  const gleichzeitig = begrenze(wahl.gleichzeitig, 1, alleTrupps.length)
   const mehrereFahrzeuge = fahrzeuge.length > 1
   const objekt = wahl.objekt.trim() || GEMISCHT
   const gewaehlt = wahl.schwerpunkte.length > 0 ? wahl.schwerpunkte : [...schwerpunkte.slice(0, 2)]
@@ -164,7 +201,7 @@ ${liste(fahrzeugzeilen, '  ')}${
 - Jedes Fahrzeug hat eine eigene ASÜ und einen eigenen Zugang zum Objekt (paralleler Angriffsweg). Die Trupps melden sich bei der ASÜ ihres Fahrzeugs an und ab. So wird an allen ASÜ gleichzeitig gefunkt; die Meldungen sollen sich zeitlich abwechseln und gelegentlich überschneiden. Ein Fahrzeug rückt zuerst aus, das andere folgt.`
         : ''
     }
-- In ATrSim2 ${gleichzeitig === 1 ? 'läuft höchstens ein Trupp' : `laufen höchstens ${gleichzeitig} Trupps`} gleichzeitig.${gleichzeitig < alleTrupps.length ? ' Weitere Trupps melden sich an, warten am Zugang und schließen erst „nach Freigabe und freiem App-Platz“ an, wenn ein anderer Trupp zurück ist.' : ''}
+- Alle Trupps laufen gleichzeitig in ATrSim2. Einzelne Trupps dürfen trotzdem später nachrücken (anmelden, am Zugang warten, nach Freigabe anschließen).
 - Schwerpunkte:
 ${liste(gewaehlt, '  ')}${wahl.besonderheiten.trim() ? `\n- Besonderheiten: ${wahl.besonderheiten.trim()}` : ''}`,
 
@@ -194,8 +231,8 @@ ${liste([...(wahl.funkregeln.length > 0 ? wahl.funkregeln : []), 'Gegensprechen 
 2. Lage in höchstens zwei kurzen Sätzen
 3. Aufträge aller Trupps in einer Zeile
 4. Ausrückfolge (welches Fahrzeug zuerst, welcher Trupp später nachrückt) und die Zugänge${mehrereFahrzeuge ? ' je Fahrzeug' : ''}
-5. Hinweiszeile: ${mehrereFahrzeuge ? 'eigene ASÜ je Fahrzeug, ' : ''}Zeit ab erster Anmeldung, Zahl der Trupps und wie viele gleichzeitig in der App, Funkregel der Übung
-6. Zeittabelle mit ${zeitspalten(wahl.flaschen, dauer)}. Zeiten als Minuten ab der ersten Anmeldung (+0, +1, …). Danach ${mehrereFahrzeuge ? 'je Fahrzeug eine Spalte, im Kopf Fahrzeug und der Funkrufname, bei dem sich die Trupps melden' : 'eine Spalte für die ASÜ, im Kopf der Funkrufname, bei dem sich die Trupps melden'}. Jede Zeile nennt den Absender (Trupp, Gruppenführer oder Übungsleitung) und kurz, was gemeldet oder getan wird, z. B. „Angeschlossen am Zugang. Vorgehen und App-Druck melden.“ oder „Beide am Zugang zurück. Alle Namen nennen.“ Jeder Trupp durchläuft: Anmelden, angeschlossen, Vorgehen, Einsatzziel erreicht mit Lage und App-Druck, Rückweg, Rückkehr und Abmelden. Einlagen der Übungsleitung stehen als eigene Zeilen in der Spalte der betroffenen ASÜ.
+5. Hinweiszeile: ${mehrereFahrzeuge ? 'eigene ASÜ je Fahrzeug, ' : ''}Zeit ab erster Anmeldung, Zahl der Trupps, Funkregel der Übung
+6. Zeittabelle mit einer Zeitspalte: Minuten ab der ersten Anmeldung (+0, +1, …); nach etwa ${dauer} Minuten sind alle Trupps zurück. Wird die Luft eines Trupps in ATrSim2 früher knapp, reagiert die ASÜ nach Lage. Danach ${mehrereFahrzeuge ? 'je Fahrzeug eine Spalte, im Kopf Fahrzeug und der Funkrufname, bei dem sich die Trupps melden' : 'eine Spalte für die ASÜ, im Kopf der Funkrufname, bei dem sich die Trupps melden'}. Jede Zeile nennt den Absender (Trupp, Gruppenführer oder Übungsleitung) und kurz, was gemeldet oder getan wird, z. B. „Angeschlossen am Zugang. Vorgehen und App-Druck melden.“ oder „Beide am Zugang zurück. Alle Namen nennen.“ Jeder Trupp durchläuft: Anmelden, angeschlossen, Vorgehen, Einsatzziel erreicht mit Lage und App-Druck, Rückweg, Rückkehr und Abmelden. Einlagen der Übungsleitung stehen als eigene Zeilen in der Spalte der betroffenen ASÜ.
 7. Feste Blöcke unter der Tabelle:
    - „Bei 1/3 und 2/3 der erwarteten Einsatzzeit je Trupp: Die zuständige ASÜ funkt zum Trupp: ‚Druckkontrolle, bitte niedrigsten Druck melden, kommen.‘ Der Trupp liest die Werte in ATrSim2 ab. Die ASÜ bestätigt und trägt Zeit und Werte ein.“
    - „Nach Lage: Bei frühem Rückzug, Funkabbruch oder Notfall sofort reagieren und Folgezeilen zeitlich anpassen.“

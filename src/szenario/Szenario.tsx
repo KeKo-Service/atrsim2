@@ -1,17 +1,16 @@
 import { useMemo, useState, type ReactNode } from 'react'
-import { findeGeraet } from '../logik/geraete'
-import { MAX_TRUPPS } from '../logik/planung'
 import {
   baueSzenarioPrompt,
-  flaschenwahl,
   funkregeln,
   MAX_FAHRZEUGE,
   MAX_KARTEN,
-  neuesFahrzeug,
   objekte,
   schwerpunkte,
   schwierigkeiten,
+  setzeFahrzeugzahl,
+  setzeTruppzahl,
   standardWahl,
+  TRUPPS_JE_FAHRZEUG,
   type SzenarioWahl,
 } from '../logik/szenario'
 import { Fuss, Titel } from '../oberflaeche/Rahmen'
@@ -19,14 +18,13 @@ import { ladeZustand } from '../oberflaeche/speicher'
 
 const EIGENES = 'eigenes'
 
-/** Funkrufnamen und Flaschenzahl aus der gerade eingerichteten Übung (gleicher Tab) */
+/** Funkrufnamen aus der gerade eingerichteten Übung (gleicher Tab) */
 function wahlAusDerUebung(): SzenarioWahl {
   const { planung, trupps } = ladeZustand()
   const namen = trupps
     ? trupps.map((t) => t.funkrufname)
     : planung.trupps.slice(0, planung.anzahl ?? 3).map((t, i) => t.funkrufname.trim() || `Trupp ${i + 1}`)
-  const geraetId = trupps?.[0]?.geraetId ?? planung.geraetId
-  return standardWahl(namen, geraetId ? (findeGeraet(geraetId).flaschen === 1 ? 'eine' : 'zwei') : 'beide')
+  return standardWahl(namen)
 }
 
 const bis = (n: number) => Array.from({ length: n }, (_, i) => i + 1)
@@ -67,17 +65,10 @@ export function Szenario() {
     setKopiert(false)
   }
 
-  const setzeFahrzeuge = (anzahl: number) =>
-    aendere({
-      fahrzeuge: bis(anzahl).map((n) => wahl.fahrzeuge[n - 1] ?? neuesFahrzeug(n - 1)),
-      trupps: wahl.trupps.map((t, i) => ({ ...t, fahrzeug: i % anzahl })),
-    })
-
-  const setzeTrupps = (anzahl: number) =>
-    aendere({
-      trupps: bis(anzahl).map((n) => wahl.trupps[n - 1] ?? { funkrufname: `Trupp ${n}`, fahrzeug: (n - 1) % wahl.fahrzeuge.length }),
-      gleichzeitig: wahl.gleichzeitig >= wahl.trupps.length ? anzahl : Math.min(wahl.gleichzeitig, anzahl),
-    })
+  const setzeFahrzeuge = (anzahl: number) => aendere(setzeFahrzeugzahl(wahl, anzahl))
+  const setzeTrupps = (fahrzeug: number, anzahl: number) => aendere({ trupps: setzeTruppzahl(wahl, fahrzeug, anzahl) })
+  const benenneTrupp = (index: number, funkrufname: string) =>
+    aendere({ trupps: wahl.trupps.map((x, j) => (j === index ? { ...x, funkrufname } : x)) })
 
   const kopiere = async () => {
     // Die Zwischenablage-Schnittstelle gibt es nur über https oder localhost; sonst über die markierte Textbox.
@@ -142,99 +133,84 @@ export function Szenario() {
         </section>
 
         <section className="schritt">
-          <h2>Fahrzeuge mit eigener Atemschutzüberwachung</h2>
-          <Zahlen anzahl={MAX_FAHRZEUGE} wert={wahl.fahrzeuge.length} setze={setzeFahrzeuge} name="Anzahl Fahrzeuge" />
-          <div className="fahrzeuge">
-            {wahl.fahrzeuge.map((f, i) => {
-              const setzeFeld = (feld: 'bezeichnung' | 'einheitsfuehrer' | 'asue', wert: string) =>
-                aendere({ fahrzeuge: wahl.fahrzeuge.map((x, j) => (j === i ? { ...x, [feld]: wert } : x)) })
-              return (
-                <div className="fahrzeug" key={i}>
-                  <label className="feld">
-                    Fahrzeug {i + 1}
-                    <input
-                      placeholder="z. B. LF 20"
-                      value={f.bezeichnung}
-                      maxLength={30}
-                      onChange={(e) => setzeFeld('bezeichnung', e.target.value)}
-                    />
-                  </label>
-                  <label className="feld">
-                    Funkrufname Einheitsführer
-                    <input
-                      placeholder="freiwillig"
-                      value={f.einheitsfuehrer}
-                      maxLength={40}
-                      onChange={(e) => setzeFeld('einheitsfuehrer', e.target.value)}
-                    />
-                  </label>
-                  <label className="feld">
-                    Funkrufname ASÜ
-                    <input
-                      placeholder="nur wenn abgegeben"
-                      value={f.asue}
-                      maxLength={40}
-                      onChange={(e) => setzeFeld('asue', e.target.value)}
-                    />
-                  </label>
-                </div>
-              )
-            })}
+          <h2>Fahrzeuge und Trupps</h2>
+          <div className="feld">
+            Fahrzeuge mit eigener Atemschutzüberwachung
+            <Zahlen anzahl={MAX_FAHRZEUGE} wert={wahl.fahrzeuge.length} setze={setzeFahrzeuge} name="Anzahl Fahrzeuge" />
           </div>
           <p className="erklaerung">
             Funkrufnamen im Einsatzstellenfunk (z. B. 2-m-Band oder TETRA im DMO). Die Atemschutzüberwachung macht der
             Einheitsführer. Gibt er sie ab, etwa an Melder oder Maschinist, deren Funkrufnamen bei „Funkrufname ASÜ“
             eintragen.
           </p>
+          <div className="fahrzeuge">
+            {wahl.fahrzeuge.map((f, i) => {
+              const setzeFeld = (feld: 'bezeichnung' | 'einheitsfuehrer' | 'asue', wert: string) =>
+                aendere({ fahrzeuge: wahl.fahrzeuge.map((x, j) => (j === i ? { ...x, [feld]: wert } : x)) })
+              const eigene = wahl.trupps.map((t, index) => ({ ...t, index })).filter((t) => t.fahrzeug === i)
+              const name = f.bezeichnung.trim() || `Fahrzeug ${i + 1}`
+              return (
+                <div className="fahrzeug" key={i}>
+                  <h3>{name}</h3>
+                  <div className="fahrzeug-felder">
+                    <label className="feld">
+                      Fahrzeug
+                      <input
+                        placeholder="z. B. LF 20"
+                        value={f.bezeichnung}
+                        maxLength={30}
+                        onChange={(e) => setzeFeld('bezeichnung', e.target.value)}
+                      />
+                    </label>
+                    <label className="feld">
+                      Funkrufname Einheitsführer
+                      <input
+                        placeholder="freiwillig"
+                        value={f.einheitsfuehrer}
+                        maxLength={40}
+                        onChange={(e) => setzeFeld('einheitsfuehrer', e.target.value)}
+                      />
+                    </label>
+                    <label className="feld">
+                      Funkrufname ASÜ
+                      <input
+                        placeholder="nur wenn abgegeben"
+                        value={f.asue}
+                        maxLength={40}
+                        onChange={(e) => setzeFeld('asue', e.target.value)}
+                      />
+                    </label>
+                  </div>
+                  <div className="feld">
+                    Trupps
+                    <Zahlen
+                      anzahl={TRUPPS_JE_FAHRZEUG}
+                      wert={eigene.length}
+                      setze={(n) => setzeTrupps(i, n)}
+                      name={`Anzahl Trupps ${name}`}
+                    />
+                  </div>
+                  <div className="trupp-namen">
+                    {eigene.map((t, k) => (
+                      <input
+                        key={t.index}
+                        aria-label={`Funkrufname Trupp ${k + 1} ${name}`}
+                        value={t.funkrufname}
+                        maxLength={40}
+                        onChange={(e) => benenneTrupp(t.index, e.target.value)}
+                      />
+                    ))}
+                  </div>
+                </div>
+              )
+            })}
+          </div>
           {wahl.fahrzeuge.length > 1 && (
             <p className="erklaerung">
               Paralleler Angriffsweg: Jedes Fahrzeug hat einen eigenen Zugang und eine eigene Überwachung, so wird an
               allen Stellen gleichzeitig gefunkt.
             </p>
           )}
-        </section>
-
-        <section className="schritt">
-          <h2>Trupps</h2>
-          <Zahlen anzahl={MAX_TRUPPS} wert={wahl.trupps.length} setze={setzeTrupps} name="Anzahl Trupps" />
-          <div className="zeilen">
-            {wahl.trupps.map((t, i) => (
-              <div className="zeile" key={i}>
-                <input
-                  aria-label={`Funkrufname Trupp ${i + 1}`}
-                  value={t.funkrufname}
-                  maxLength={40}
-                  onChange={(e) =>
-                    aendere({ trupps: wahl.trupps.map((x, j) => (j === i ? { ...x, funkrufname: e.target.value } : x)) })
-                  }
-                />
-                {wahl.fahrzeuge.length > 1 && (
-                  <select
-                    aria-label={`Fahrzeug von Trupp ${i + 1}`}
-                    value={t.fahrzeug}
-                    onChange={(e) =>
-                      aendere({ trupps: wahl.trupps.map((x, j) => (j === i ? { ...x, fahrzeug: Number(e.target.value) } : x)) })
-                    }
-                  >
-                    {wahl.fahrzeuge.map((f, j) => (
-                      <option key={j} value={j}>
-                        {f.bezeichnung.trim() || `Fahrzeug ${j + 1}`}
-                      </option>
-                    ))}
-                  </select>
-                )}
-              </div>
-            ))}
-          </div>
-          <div className="feld">
-            Gleichzeitig in ATrSim2
-            <Zahlen
-              anzahl={wahl.trupps.length}
-              wert={wahl.gleichzeitig}
-              setze={(gleichzeitig) => aendere({ gleichzeitig })}
-              name="Trupps gleichzeitig in ATrSim2"
-            />
-          </div>
         </section>
 
         <section className="schritt">
@@ -271,18 +247,8 @@ export function Szenario() {
               ))}
             </div>
           </div>
-          <div className="feld">
-            Zeiten für Geräte mit
-            <div className="knopfreihe" role="group" aria-label="Flaschen">
-              {flaschenwahl.map((f) => (
-                <button key={f.wert} aria-pressed={wahl.flaschen === f.wert} onClick={() => aendere({ flaschen: f.wert })}>
-                  {f.text}
-                </button>
-              ))}
-            </div>
-          </div>
           <label className="feld">
-            Dauer je Karte in Minuten (bis alle mit 1 Flasche zurück sind)
+            Übungsdauer je Karte in Minuten
             <input
               type="number"
               inputMode="numeric"

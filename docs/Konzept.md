@@ -247,10 +247,12 @@ Vom 15.12.2026, soweit nicht anders angegeben:
   `src/szenario/`.
 - 21.12.2026: Der Szenario-Prompt folgt dem Drehbuch, mit dem die Wehr des Nutzers schon geübt hat: je Fahrzeug eine eigene
   Atemschutzüberwachung und ein eigener Zugang (paralleler Angriffsweg, damit an beiden Stellen gefunkt wird), Zeiten
-  in Minuten ab der ersten Anmeldung für 1 und 2 Flaschen, „nach Freigabe und freiem App-Platz“, wenn mehr Trupps
-  gemeldet sind als gleichzeitig in der App laufen, feste Blöcke für Druckkontrolle bei 1/3 und 2/3, Reaktion nach
+  in Minuten ab der ersten Anmeldung, feste Blöcke für Druckkontrolle bei 1/3 und 2/3, Reaktion nach
   Lage und einen Funkimpuls der Gruppenführung. Eine Karte je DIN-A4-Seite.
 - 21.12.2026: Bis zu neun Trupps, weil eine Überwachungstafel drei Trupps fasst und bis zu drei Fahrzeuge geübt werden.
   Gespeicherte Stände mit sechs Plänen werden ergänzt, nicht verworfen.
 - 21.12.2026: „Alles zurücksetzen“ in der Übung (alle Trupps und Übungszeit auf 0, Flaschen neu ausgelost) und in der
   Einrichtung (alle Eingaben auf den Anfang), jeweils mit Rückfrage.
+- 22.12.2026: Szenario-Seite ohne Flaschenwahl und ohne „gleichzeitig in ATrSim2“: Für das Drehbuch zählt nur die
+  Übungsdauer, eine Zeitspalte reicht; alle Trupps laufen in ATrSim2 mit. Trupps werden je Fahrzeug eingegeben
+  (1 bis 3, wie auf einer Überwachungstafel).

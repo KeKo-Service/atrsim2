@@ -18,7 +18,7 @@ App installieren und funktioniert danach auch ohne Netz.
 - Start, Pause und Einsatzzeit je Trupp, dazu eine eigene Übungszeit. Sie startet mit dem ersten Trupp, falls sie noch
   nicht läuft. „Alles zurücksetzen“ stellt alle Trupps und die Übungszeit auf 0, in der Einrichtung alle Eingaben.
 - Seite „Übungsszenario“: erstellt einen Prompt für eine KI eurer Wahl, die daraus Drehbuchkarten macht: je Fahrzeug
-  eine eigene Atemschutzüberwachung (paralleler Angriffsweg), Zeitplan für Geräte mit 1 und 2 Flaschen, Einlagen,
+  eine eigene Atemschutzüberwachung (paralleler Angriffsweg), je Fahrzeug bis zu drei Trupps, Zeitplan für die Übungsdauer, Einlagen,
   wahlweise mit Atemschutznotfall (Mayday). ATrSim2 sendet dabei nichts an eine KI.
 - Keine Anmeldung, kein Server, keine Cookies. Eingaben bleiben im Browser-Tab und werden nie übertragen.
 - Die offizielle Adresse zählt Besuche mit dem eigenen Zähler von KeKo, ohne Cookies und ohne gespeicherte IP-Adressen

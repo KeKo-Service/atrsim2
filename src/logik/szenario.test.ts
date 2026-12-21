@@ -1,34 +1,30 @@
 import { expect, it } from 'vitest'
-import { baueSzenarioPrompt, GEMISCHT, schwerpunkte, standardWahl } from './szenario'
+import { baueSzenarioPrompt, GEMISCHT, schwerpunkte, setzeFahrzeugzahl, setzeTruppzahl, standardWahl, verteileTrupps } from './szenario'
 
 it('verteilt die Trupps auf die Fahrzeuge mit eigener ASÜ', () => {
-  const wahl = standardWahl(['AT 40', 'AT 44', 'WT 40', 'WT 44'])
+  const wahl = standardWahl(['AT 40', 'WT 40', 'AT 44', 'WT 44'])
   wahl.fahrzeuge = [
     { bezeichnung: 'MLF', einheitsfuehrer: 'Florian 40', asue: 'Atemschutzüberwachung 40' },
     { bezeichnung: 'LF 20', einheitsfuehrer: '', asue: '' },
   ]
-  wahl.gleichzeitig = 3
   const prompt = baueSzenarioPrompt(wahl)
   expect(prompt).toContain('MLF: Einheitsführer „Florian 40“ hat die Atemschutzüberwachung abgegeben an „Atemschutzüberwachung 40“ (z. B. Melder oder Maschinist); Trupps: AT 40, WT 40')
-  expect(prompt).toContain('LF 20: Einheitsführer LF 20 macht die Atemschutzüberwachung selbst; Trupps: AT 44, WT 44')
+  expect(prompt).toContain('LF 20: der Einheitsführer macht die Atemschutzüberwachung selbst; Trupps: AT 44, WT 44')
   expect(prompt).toContain('Einsatzstellenfunk (z. B. 2-m-Band oder TETRA im DMO)')
   expect(prompt).toContain('paralleler Angriffsweg')
-  expect(prompt).toContain('höchstens 3 Trupps gleichzeitig')
-  expect(prompt).toContain('freiem App-Platz')
-  expect(prompt).toContain('„1 Fl.“ und „2 Fl.“')
+  expect(prompt).toContain('Alle Trupps laufen gleichzeitig in ATrSim2')
+  expect(prompt).toContain('mit einer Zeitspalte')
 })
 
-it('passt sich an ein Fahrzeug, eine Karte und eine Flasche an', () => {
-  const wahl = { ...standardWahl(['Trupp 1', 'Trupp 2']), flaschen: 'eine' as const, objekt: 'Tiefgarage', dauerMinuten: 40 }
+it('passt sich an ein Fahrzeug und eine Karte an', () => {
+  const wahl = { ...standardWahl(['Trupp 1', 'Trupp 2']), objekt: 'Tiefgarage', dauerMinuten: 40 }
   wahl.fahrzeuge = [{ bezeichnung: 'HLF', einheitsfuehrer: 'Florian 1', asue: '' }]
   const prompt = baueSzenarioPrompt(wahl)
   expect(prompt).toContain('Erstelle eine Drehbuchkarte')
   expect(prompt).toContain('Objekt: Tiefgarage')
   expect(prompt).toContain('HLF: Einheitsführer „Florian 1“ macht die Atemschutzüberwachung selbst; Trupps: Trupp 1, Trupp 2')
   expect(prompt).not.toContain('paralleler Angriffsweg')
-  expect(prompt).toContain('eine Zeitspalte „1 Fl.“')
   expect(prompt).toContain('etwa 40 Minuten')
-  expect(prompt).not.toContain('freiem App-Platz')
 })
 
 it('nimmt Feuerwehr, mehrere Karten, Mayday und Anhang auf', () => {
@@ -50,13 +46,11 @@ it('fängt leere und unsinnige Angaben ab', () => {
     karten: 50,
     objekt: ' ',
     dauerMinuten: 2,
-    gleichzeitig: 9,
     schwerpunkte: [],
     anhang: false,
   })
-  expect(prompt).toContain('Fahrzeug 1: Einheitsführer Fahrzeug 1 macht die Atemschutzüberwachung selbst; Trupps: Trupp 1')
+  expect(prompt).toContain('Fahrzeug 1: der Einheitsführer macht die Atemschutzüberwachung selbst; Trupps: Trupp 1')
   expect(prompt).toContain('Erstelle 10 Drehbuchkarten')
-  expect(prompt).toContain('läuft höchstens ein Trupp gleichzeitig')
   expect(prompt).toContain('etwa 10 Minuten')
   expect(prompt).toContain(`- ${schwerpunkte[0]}`)
   expect(prompt).toContain('keinen Atemschutznotfall')
@@ -84,4 +78,37 @@ it('erlaubt bei drei Fahrzeugen höchstens zwei Seiten je Karte', () => {
   expect(prompt).toContain('vollständig auf höchstens zwei DIN-A4-Seiten im Hochformat passen')
   expect(prompt).toContain('höchstens zwei eigenen DIN-A4-Seiten')
   expect(prompt).toContain('höchstens etwa 40 Tabellenzeilen')
+})
+
+it('verteilt Trupps der Reihe nach, höchstens drei je Fahrzeug', () => {
+  const namen = (n: number) => Array.from({ length: n }, (_, i) => `T${i + 1}`)
+  const groessen = (n: number) => {
+    const { fahrzeuge, trupps } = verteileTrupps(namen(n))
+    return fahrzeuge.map((_, f) => trupps.filter((t) => t.fahrzeug === f).map((t) => t.funkrufname).join(' '))
+  }
+  expect(groessen(1)).toEqual(['T1'])
+  expect(groessen(4)).toEqual(['T1 T2', 'T3 T4'])
+  expect(groessen(5)).toEqual(['T1 T2 T3', 'T4 T5'])
+  expect(groessen(7)).toEqual(['T1 T2 T3', 'T4 T5', 'T6 T7'])
+  expect(groessen(9)).toEqual(['T1 T2 T3', 'T4 T5 T6', 'T7 T8 T9'])
+})
+
+it('ändert Trupps je Fahrzeug und Fahrzeugzahl, ohne Namen zu verlieren', () => {
+  const wahl = standardWahl(['AT 40', 'WT 40', 'AT 44', 'WT 44'])
+  const mehr = setzeTruppzahl(wahl, 0, 3)
+  expect(mehr.map((t) => `${t.fahrzeug}:${t.funkrufname}`)).toEqual(['0:AT 40', '0:WT 40', '0:Trupp 3', '1:AT 44', '1:WT 44'])
+  expect(setzeTruppzahl(wahl, 1, 1).map((t) => t.funkrufname)).toEqual(['AT 40', 'WT 40', 'AT 44'])
+  expect(setzeTruppzahl(wahl, 1, 7).filter((t) => t.fahrzeug === 1)).toHaveLength(3)
+  const drei = setzeFahrzeugzahl(wahl, 3)
+  expect(drei.fahrzeuge).toHaveLength(3)
+  expect(drei.trupps.filter((t) => t.fahrzeug === 2)).toHaveLength(1)
+  const eins = setzeFahrzeugzahl(wahl, 1)
+  expect(eins.trupps.map((t) => t.funkrufname)).toEqual(['AT 40', 'WT 40'])
+})
+
+it('zählt Vorgabenamen nach Fahrzeugen der Reihe nach durch', () => {
+  const wahl = standardWahl([])
+  const namen = (trupps: { fahrzeug: number; funkrufname: string }[]) => trupps.map((t) => `${t.fahrzeug}:${t.funkrufname}`)
+  expect(namen(setzeTruppzahl(wahl, 0, 3))).toEqual(['0:Trupp 1', '0:Trupp 2', '0:Trupp 3', '1:Trupp 4', '1:Trupp 5'])
+  expect(namen(setzeFahrzeugzahl({ ...wahl, ...setzeFahrzeugzahl(wahl, 1) }, 2).trupps)).toEqual(['0:Trupp 1', '0:Trupp 2', '1:Trupp 3'])
 })
