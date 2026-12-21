@@ -74,6 +74,7 @@ button svg { width: 1.1em; height: 1.1em; fill: currentColor; vertical-align: -0
 .zeit { font-weight: 700; font-size: 1.15rem; font-variant-numeric: tabular-nums; }
 .kopf-geraet { font-size: 0.8rem; color: var(--text-leise); }
 .hinweis { margin-left: auto; font-size: 0.7rem; color: var(--text-leise); }
+.hinweis a { color: inherit; }
 
 /* Einrichtung */
 .einrichtung {

@@ -69,7 +69,14 @@ export function App() {
             <button onClick={neueUebung}>Neue Übung</button>
           </>
         )}
-        <span className="hinweis">ATrSim2 – nur für Ausbildung und Übung</span>
+        <span className="hinweis">
+          ATrSim2 – nur für Ausbildung und Übung ·{' '}
+          <span title="Version und Commit">
+            {__APP_VERSION__} · {__APP_COMMIT__}
+          </span>{' '}
+          · <a href="https://keko-service.de/impressum/" target="_blank" rel="noopener">Impressum</a> ·{' '}
+          <a href="https://keko-service.de/datenschutz/" target="_blank" rel="noopener">Datenschutz</a>
+        </span>
       </header>
       {trupps ? (
         <main className="trupps" style={{ '--spalten': spaltenFuer(trupps.length) } as CSSProperties}>

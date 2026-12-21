@@ -195,11 +195,14 @@ auf seine Anweisung.
 | 1 | Projektgerüst und Rechenlogik mit Unit-Tests | Screenshot-Werte (1633, 1489, 1711 l) und alle Grenzen sind durch Tests belegt |
 | 2 | Oberfläche: Auswahl, Einsatz, Start/Pause, Tausch, Zurücksetzen, Übungshinweis | kompletter Ablauf mit drei Trupps im Handy-Querformat, auf Tablet und PC geprüft |
 | 3 | PWA: installierbar und offline | startet nach dem ersten Laden ohne Netz |
-| 4 | Bereitstellung | Ziel und rechtliche Seiten geklärt |
+| 4 | Veröffentlichung: Repository öffentlich, MIT-Lizenz, GitHub Pages | Seite unter HTTPS erreichbar, installierbar |
+| 5 | Google Play Store als Trusted Web Activity | Eintrag im Play Store, eigene Domain nötig |
 
 ## 7. Noch offen
 
-Vor Paket 4 zu klären: Hosting, Impressum und Datenschutzhinweis.
+- Datenschutzerklärung auf keko-service.de um GitHub Pages als Hoster ergänzen.
+- Play Store: Dafür braucht die Seite eine eigene Domain (z. B. eine Subdomain von keko-service.de), weil Google eine
+  Bestätigungsdatei im Hauptverzeichnis der Domain verlangt. Dazu ein Entwicklerkonto bei Google Play.
 
 ## 8. Entscheidungen
 
@@ -222,3 +225,5 @@ Vom 15.12.2026, soweit nicht anders angegeben:
 - 16.12.2026: Ausreißer beim Anfangsdruck nur noch bei etwa 20 % der Flaschen, sonst nah am Fülldruck. Davon 6 % aller
   Flaschen unter der 90-%-Grenze.
 - 18.12.2026: Übung vorab einrichten, bis zu 6 Trupps, ein Flaschentyp für alle, echte Namen und Funkrufnamen möglich.
+- 21.12.2026: Veröffentlichung als Open Source im bestehenden Repository, MIT-Lizenz, Urheber KeKo-Service,
+  Impressum und Datenschutz von keko-service.de. Screenshots des Altprogramms bleiben, es ist nicht mehr erhältlich.
