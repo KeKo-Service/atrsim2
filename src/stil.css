@@ -248,6 +248,12 @@ input::placeholder { color: #7d868f; }
 }
 .zahlen { max-width: 560px; }
 .zeilen { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 6px; }
+.fahrzeuge { display: flex; flex-direction: column; gap: 6px; }
+.fahrzeug { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+@media (max-width: 599px) {
+  .fahrzeug { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-bottom: 6px; border-bottom: 1px solid var(--rahmen); }
+  .fahrzeug > :last-child { grid-column: 1 / -1; }
+}
 .zeile { display: flex; gap: 6px; }
 .zeile > * { min-width: 0; flex: 1; }
 .zeile select { flex: 0 1 45%; }

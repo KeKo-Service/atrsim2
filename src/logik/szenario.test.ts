@@ -4,13 +4,13 @@ import { baueSzenarioPrompt, GEMISCHT, schwerpunkte, standardWahl } from './szen
 it('verteilt die Trupps auf die Fahrzeuge mit eigener ASÜ', () => {
   const wahl = standardWahl(['AT 40', 'AT 44', 'WT 40', 'WT 44'])
   wahl.fahrzeuge = [
-    { bezeichnung: 'MLF', funkrufname: 'Florian 40' },
-    { bezeichnung: 'LF 20', funkrufname: '' },
+    { bezeichnung: 'MLF', funkrufname: 'Florian 40', asue: 'Atemschutzüberwachung 40' },
+    { bezeichnung: 'LF 20', funkrufname: '', asue: '' },
   ]
   wahl.gleichzeitig = 3
   const prompt = baueSzenarioPrompt(wahl)
-  expect(prompt).toContain('MLF (Funkrufname Florian 40), eigene Atemschutzüberwachung (ASÜ): AT 40, WT 40')
-  expect(prompt).toContain('LF 20, eigene Atemschutzüberwachung (ASÜ): AT 44, WT 44')
+  expect(prompt).toContain('MLF (Funkrufname Florian 40), eigene Atemschutzüberwachung mit Funkrufname „Atemschutzüberwachung 40“: AT 40, WT 40')
+  expect(prompt).toContain('LF 20, eigene Atemschutzüberwachung mit Funkrufname „ASÜ LF 20“: AT 44, WT 44')
   expect(prompt).toContain('paralleler Angriffsweg')
   expect(prompt).toContain('höchstens 3 Trupps gleichzeitig')
   expect(prompt).toContain('freiem App-Platz')
@@ -19,11 +19,11 @@ it('verteilt die Trupps auf die Fahrzeuge mit eigener ASÜ', () => {
 
 it('passt sich an ein Fahrzeug, eine Karte und eine Flasche an', () => {
   const wahl = { ...standardWahl(['Trupp 1', 'Trupp 2']), flaschen: 'eine' as const, objekt: 'Tiefgarage', dauerMinuten: 40 }
-  wahl.fahrzeuge = [{ bezeichnung: 'HLF', funkrufname: '' }]
+  wahl.fahrzeuge = [{ bezeichnung: 'HLF', funkrufname: '', asue: '' }]
   const prompt = baueSzenarioPrompt(wahl)
   expect(prompt).toContain('Erstelle eine Drehbuchkarte')
   expect(prompt).toContain('Objekt: Tiefgarage')
-  expect(prompt).toContain('HLF, eigene Atemschutzüberwachung (ASÜ): Trupp 1, Trupp 2')
+  expect(prompt).toContain('HLF, eigene Atemschutzüberwachung mit Funkrufname „ASÜ HLF“: Trupp 1, Trupp 2')
   expect(prompt).not.toContain('paralleler Angriffsweg')
   expect(prompt).toContain('eine Zeitspalte „1 Fl.“')
   expect(prompt).toContain('etwa 40 Minuten')
@@ -53,7 +53,7 @@ it('fängt leere und unsinnige Angaben ab', () => {
     schwerpunkte: [],
     anhang: false,
   })
-  expect(prompt).toContain('Fahrzeug 1, eigene Atemschutzüberwachung (ASÜ): Trupp 1')
+  expect(prompt).toContain('Fahrzeug 1, eigene Atemschutzüberwachung mit Funkrufname „ASÜ Fahrzeug 1“: Trupp 1')
   expect(prompt).toContain('Erstelle 10 Drehbuchkarten')
   expect(prompt).toContain('läuft höchstens ein Trupp gleichzeitig')
   expect(prompt).toContain('etwa 10 Minuten')
@@ -78,7 +78,7 @@ it('liefert auf Wunsch das ganze Drehbuch als ein Dokument zum Ausdrucken', () =
 
 it('erlaubt bei drei Fahrzeugen höchstens zwei Seiten je Karte', () => {
   const wahl = standardWahl(['A', 'B', 'C'])
-  wahl.fahrzeuge = [0, 1, 2].map((i) => ({ bezeichnung: `F${i}`, funkrufname: '' }))
+  wahl.fahrzeuge = [0, 1, 2].map((i) => ({ bezeichnung: `F${i}`, funkrufname: '', asue: '' }))
   const prompt = baueSzenarioPrompt({ ...wahl, karten: 2 })
   expect(prompt).toContain('vollständig auf höchstens zwei DIN-A4-Seiten im Hochformat passen')
   expect(prompt).toContain('höchstens zwei eigenen DIN-A4-Seiten')

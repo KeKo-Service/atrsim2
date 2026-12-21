@@ -144,29 +144,42 @@ export function Szenario() {
         <section className="schritt">
           <h2>Fahrzeuge mit eigener Atemschutzüberwachung</h2>
           <Zahlen anzahl={MAX_FAHRZEUGE} wert={wahl.fahrzeuge.length} setze={setzeFahrzeuge} name="Anzahl Fahrzeuge" />
-          <div className="zeilen">
-            {wahl.fahrzeuge.map((f, i) => (
-              <div className="zeile" key={i}>
-                <input
-                  aria-label={`Fahrzeug ${i + 1}`}
-                  placeholder={`Fahrzeug ${i + 1}, z. B. LF 20`}
-                  value={f.bezeichnung}
-                  maxLength={30}
-                  onChange={(e) =>
-                    aendere({ fahrzeuge: wahl.fahrzeuge.map((x, j) => (j === i ? { ...x, bezeichnung: e.target.value } : x)) })
-                  }
-                />
-                <input
-                  aria-label={`Funkrufname Fahrzeug ${i + 1}`}
-                  placeholder="Funkrufname (freiwillig)"
-                  value={f.funkrufname}
-                  maxLength={40}
-                  onChange={(e) =>
-                    aendere({ fahrzeuge: wahl.fahrzeuge.map((x, j) => (j === i ? { ...x, funkrufname: e.target.value } : x)) })
-                  }
-                />
-              </div>
-            ))}
+          <div className="fahrzeuge">
+            {wahl.fahrzeuge.map((f, i) => {
+              const setzeFeld = (feld: 'bezeichnung' | 'funkrufname' | 'asue', wert: string) =>
+                aendere({ fahrzeuge: wahl.fahrzeuge.map((x, j) => (j === i ? { ...x, [feld]: wert } : x)) })
+              return (
+                <div className="fahrzeug" key={i}>
+                  <label className="feld">
+                    Fahrzeug {i + 1}
+                    <input
+                      placeholder="z. B. LF 20"
+                      value={f.bezeichnung}
+                      maxLength={30}
+                      onChange={(e) => setzeFeld('bezeichnung', e.target.value)}
+                    />
+                  </label>
+                  <label className="feld">
+                    Funkrufname Fahrzeug
+                    <input
+                      placeholder="freiwillig"
+                      value={f.funkrufname}
+                      maxLength={40}
+                      onChange={(e) => setzeFeld('funkrufname', e.target.value)}
+                    />
+                  </label>
+                  <label className="feld">
+                    Funkrufname ASÜ
+                    <input
+                      placeholder={`ASÜ ${f.bezeichnung.trim() || `Fahrzeug ${i + 1}`}`}
+                      value={f.asue}
+                      maxLength={40}
+                      onChange={(e) => setzeFeld('asue', e.target.value)}
+                    />
+                  </label>
+                </div>
+              )
+            })}
           </div>
           {wahl.fahrzeuge.length > 1 && (
             <p className="erklaerung">

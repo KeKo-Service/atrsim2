@@ -49,6 +49,8 @@ export const MAX_KARTEN = 10
 export interface Fahrzeug {
   bezeichnung: string
   funkrufname: string
+  /** Funkrufname der Atemschutzüberwachung dieses Fahrzeugs; leer heißt „ASÜ“ mit der Fahrzeugbezeichnung */
+  asue: string
 }
 
 export interface SzenarioTrupp {
@@ -79,7 +81,7 @@ export interface SzenarioWahl {
 }
 
 export function neuesFahrzeug(i: number): Fahrzeug {
-  return { bezeichnung: `Fahrzeug ${i + 1}`, funkrufname: '' }
+  return { bezeichnung: `Fahrzeug ${i + 1}`, funkrufname: '', asue: '' }
 }
 
 export function standardWahl(funkrufnamen: string[], flaschen: Flaschen = 'beide'): SzenarioWahl {
@@ -113,6 +115,11 @@ function fahrzeugName(f: Fahrzeug, i: number): string {
   return funk ? `${bezeichnung} (Funkrufname ${funk})` : bezeichnung
 }
 
+/** Funkrufname der ASÜ, ohne Angabe „ASÜ <Fahrzeug>“ */
+function asueName(f: Fahrzeug, i: number): string {
+  return f.asue?.trim() || `ASÜ ${f.bezeichnung.trim() || `Fahrzeug ${i + 1}`}`
+}
+
 function zeitspalten(flaschen: Flaschen, dauer: number): string {
   const lang = Math.round(dauer * 1.5)
   if (flaschen === 'eine') return `eine Zeitspalte „1 Fl.“ für Geräte mit 1 Flasche (alle Trupps nach etwa ${dauer} Minuten zurück)`
@@ -138,7 +145,7 @@ export function baueSzenarioPrompt(wahl: SzenarioWahl): string {
 
   const fahrzeugzeilen = fahrzeuge.map((f, i) => {
     const eigene = alleTrupps.filter((t) => t.fahrzeug === i).map((t) => t.name)
-    return `${fahrzeugName(f, i)}, eigene Atemschutzüberwachung (ASÜ): ${eigene.length > 0 ? eigene.join(', ') : 'keine Trupps'}`
+    return `${fahrzeugName(f, i)}, eigene Atemschutzüberwachung mit Funkrufname „${asueName(f, i)}“: ${eigene.length > 0 ? eigene.join(', ') : 'keine Trupps'}`
   })
 
   const abschnitte = [
@@ -151,7 +158,7 @@ export function baueSzenarioPrompt(wahl: SzenarioWahl): string {
 ${liste(fahrzeugzeilen, '  ')}${
       mehrereFahrzeuge
         ? `
-- Jedes Fahrzeug hat eine eigene ASÜ und einen eigenen Zugang zum Objekt (paralleler Angriffsweg). Die Trupps melden sich bei der ASÜ ihres Fahrzeugs an und ab. So wird an allen ASÜ gleichzeitig gefunkt; die Meldungen sollen sich zeitlich abwechseln und gelegentlich überschneiden. Ein Fahrzeug rückt zuerst aus, das andere folgt.`
+- Jedes Fahrzeug hat eine eigene ASÜ und einen eigenen Zugang zum Objekt (paralleler Angriffsweg). Die Trupps melden sich bei der ASÜ ihres Fahrzeugs an und ab und sprechen sie mit deren Funkrufnamen an. So wird an allen ASÜ gleichzeitig gefunkt; die Meldungen sollen sich zeitlich abwechseln und gelegentlich überschneiden. Ein Fahrzeug rückt zuerst aus, das andere folgt.`
         : ''
     }
 - In ATrSim2 ${gleichzeitig === 1 ? 'läuft höchstens ein Trupp' : `laufen höchstens ${gleichzeitig} Trupps`} gleichzeitig.${gleichzeitig < alleTrupps.length ? ' Weitere Trupps melden sich an, warten am Zugang und schließen erst „nach Freigabe und freiem App-Platz“ an, wenn ein anderer Trupp zurück ist.' : ''}
@@ -183,7 +190,7 @@ ${liste([...(wahl.funkregeln.length > 0 ? wahl.funkregeln : []), 'Gegensprechen 
 3. Aufträge aller Trupps in einer Zeile
 4. Ausrückfolge (welches Fahrzeug zuerst, welcher Trupp später nachrückt) und die Zugänge${mehrereFahrzeuge ? ' je Fahrzeug' : ''}
 5. Hinweiszeile: ${mehrereFahrzeuge ? 'eigene ASÜ je Fahrzeug, ' : ''}Zeit ab erster Anmeldung, Zahl der Trupps und wie viele gleichzeitig in der App, Funkregel der Übung
-6. Zeittabelle mit ${zeitspalten(wahl.flaschen, dauer)}. Zeiten als Minuten ab der ersten Anmeldung (+0, +1, …). Danach ${mehrereFahrzeuge ? 'je Fahrzeug eine Spalte „Fahrzeug / ASÜ“' : 'eine Spalte für die ASÜ'}. Jede Zeile nennt den Absender (Trupp, Gruppenführer oder Übungsleitung) und kurz, was gemeldet oder getan wird, z. B. „Angeschlossen am Zugang. Vorgehen und App-Druck melden.“ oder „Beide am Zugang zurück. Alle Namen nennen.“ Jeder Trupp durchläuft: Anmelden, angeschlossen, Vorgehen, Einsatzziel erreicht mit Lage und App-Druck, Rückweg, Rückkehr und Abmelden. Einlagen der Übungsleitung stehen als eigene Zeilen in der Spalte der betroffenen ASÜ.
+6. Zeittabelle mit ${zeitspalten(wahl.flaschen, dauer)}. Zeiten als Minuten ab der ersten Anmeldung (+0, +1, …). Danach ${mehrereFahrzeuge ? 'je Fahrzeug eine Spalte, im Kopf Fahrzeug und Funkrufname der ASÜ' : 'eine Spalte für die ASÜ mit ihrem Funkrufnamen im Kopf'}. Jede Zeile nennt den Absender (Trupp, Gruppenführer oder Übungsleitung) und kurz, was gemeldet oder getan wird, z. B. „Angeschlossen am Zugang. Vorgehen und App-Druck melden.“ oder „Beide am Zugang zurück. Alle Namen nennen.“ Jeder Trupp durchläuft: Anmelden, angeschlossen, Vorgehen, Einsatzziel erreicht mit Lage und App-Druck, Rückweg, Rückkehr und Abmelden. Einlagen der Übungsleitung stehen als eigene Zeilen in der Spalte der betroffenen ASÜ.
 7. Feste Blöcke unter der Tabelle:
    - „Bei 1/3 und 2/3 der erwarteten Einsatzzeit je Trupp: Die zuständige ASÜ funkt zum Trupp: ‚Druckkontrolle, bitte niedrigsten Druck melden, kommen.‘ Der Trupp liest die Werte in ATrSim2 ab. Die ASÜ bestätigt und trägt Zeit und Werte ein.“
    - „Nach Lage: Bei frühem Rückzug, Funkabbruch oder Notfall sofort reagieren und Folgezeilen zeitlich anpassen.“
@@ -201,7 +208,7 @@ ${liste([...(wahl.funkregeln.length > 0 ? wahl.funkregeln : []), 'Gegensprechen 
       : `Baue keinen Atemschutznotfall (Mayday) ein.`,
 
     wahl.anhang
-      ? `Hänge nach den Karten einmal an: Musterfunksprüche für die wichtigsten Meldungen mit den Funkrufnamen von oben, einen kurzen Beobachtungsbogen für die Übungsleitung (worauf bei ASÜ und Funk zu achten ist) und Fragen für die Nachbesprechung. Der Anhang hat höchstens eine DIN-A4-Seite.`
+      ? `Hänge nach den Karten einmal an: Musterfunksprüche für die wichtigsten Meldungen mit den Funkrufnamen der Trupps und der ASÜ von oben, einen kurzen Beobachtungsbogen für die Übungsleitung (worauf bei ASÜ und Funk zu achten ist) und Fragen für die Nachbesprechung. Der Anhang hat höchstens eine DIN-A4-Seite.`
       : '',
 
     wahl.druck

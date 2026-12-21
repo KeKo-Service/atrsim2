@@ -13,6 +13,8 @@ Versionen nach dem Schema Haupt.Neben.Korrektur. ATrSim2 ist die Neuauflage von 
   DIN-A4-Seite, ohne getrennte Fassungen für Übungsleitung und Trupps.
 - Der Prompt verlangt kompakte Karten: jede auf eine DIN-A4-Seite, bei drei Fahrzeugen höchstens zwei Seiten
   (Stichworte, begrenzte Zeilenzahl, kurze feste Blöcke, Anhang höchstens eine Seite).
+- Je Fahrzeug lässt sich der Funkrufname der Atemschutzüberwachung festlegen; der Prompt nutzt ihn in Tabelle und
+  Funksprüchen.
 - Bis zu neun Trupps (drei Fahrzeuge mit je einer Überwachungstafel für drei Trupps). Gespeicherte Eingaben mit sechs
   Trupps bleiben erhalten.
 - Knopf „Alles zurücksetzen“: in der Übung alle Trupps und die Übungszeit auf 0 (gleiche Personen, neu ausgeloste
