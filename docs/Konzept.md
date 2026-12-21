@@ -236,5 +236,12 @@ Vom 15.12.2026, soweit nicht anders angegeben:
   `CHANGELOG.md` und Markierung in Git. Version am Seitenende, Commit nur in `version.json`.
 - 21.12.2026: Nutzung zählen mit dem Besucherzähler des KeKo App-Admin (`counter.js`, keine Cookies, keine
   gespeicherten IP-Adressen). Gemeldet werden nur die Ansichten `/` (geöffnet), `/uebung` (Übung gestartet) und
-  `/einrichtung` (neue Übung), nie Namen, Funkrufnamen oder Werte. Eingebunden nur, wenn beim Bauen
+  `/einrichtung` (neue Übung), seit 2.2.0 auch `/szenario.html`, nie Namen, Funkrufnamen oder Werte. Eingebunden nur, wenn beim Bauen
   `VITE_ZAEHLER_URL` und `VITE_ZAEHLER_SCHLUESSEL` gesetzt sind.
+- 21.12.2026: In der Einrichtung keine Übungszeit, stattdessen die Überschrift ATrSim2. Die Übungszeit startet mit dem ersten
+  Trupp, falls sie noch nie lief; eine von Hand pausierte bleibt pausiert (Pause dient für Rückfragen an einzelne
+  Trupps).
+- 21.12.2026: Seite `szenario.html` mit einem Prompt für Übungsszenarien (Atemschutzüberwachung und Funk, nach FwDV 7),
+  zum Kopieren in eine beliebige KI. Mayday mit Sicherheitstrupp ist wählbar, weil die Überwachung im Notfall zu
+  selten geübt wird. Die Anwendung selbst ruft keine KI auf. Prompt-Baustein `src/logik/szenario.ts`, Seite
+  `src/szenario/`.

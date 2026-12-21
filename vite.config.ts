@@ -55,6 +55,8 @@ function besucherzaehler(url?: string, schluessel?: string): Plugin {
     },
     // Relative Pfade, damit die Seite auch in einem Unterverzeichnis läuft.
     base: './',
+    // Zwei Seiten: die Übung und die Seite zum Erstellen eines Übungsszenarios.
+    build: { rollupOptions: { input: { index: 'index.html', szenario: 'szenario.html' } } },
     plugins: [
       react(),
       versionsdatei,
