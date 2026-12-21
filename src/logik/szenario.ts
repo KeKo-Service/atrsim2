@@ -134,6 +134,7 @@ export function baueSzenarioPrompt(wahl: SzenarioWahl): string {
   const gewaehlt = wahl.schwerpunkte.length > 0 ? wahl.schwerpunkte : [...schwerpunkte.slice(0, 2)]
   const kopf = wahl.feuerwehr.trim() ? `${wahl.feuerwehr.trim().toUpperCase()} / DREHBUCH / KARTE 01` : 'DREHBUCH / KARTE 01'
   const eineKarte = karten === 1
+  const umfang = fahrzeuge.length >= 3 ? 'höchstens zwei DIN-A4-Seiten' : 'eine DIN-A4-Seite'
 
   const fahrzeugzeilen = fahrzeuge.map((f, i) => {
     const eigene = alleTrupps.filter((t) => t.fahrzeug === i).map((t) => t.name)
@@ -168,9 +169,17 @@ ${liste([...(wahl.funkregeln.length > 0 ? wahl.funkregeln : []), 'Gegensprechen 
 - Rückzugsdruck: mindestens die doppelte Druckmenge, die für den Hinweg verbraucht wurde; der Trupp meldet den Beginn des Rückwegs, das geht an den Einheitsführer
 - Rückkehr am Zugang und Abmelden; die ASÜ hält Drücke und Zeit fest`,
 
-    `Aufbau jeder Karte (je Karte genau eine DIN-A4-Seite):
+    `Platz: Jede Karte muss vollständig auf ${umfang} im Hochformat passen, ohne Überlauf. Das ist wichtiger als Ausführlichkeit. Deshalb:
+- Tabellenzeilen in Stichworten, höchstens etwa zehn Wörter je Zeile
+- Lage höchstens zwei kurze Sätze; Aufträge, Ausrückfolge mit Zugängen und Hinweiszeile je eine Zeile
+- feste Blöcke unter der Tabelle je eine Zeile
+- höchstens etwa ${fahrzeuge.length >= 3 ? 40 : 26} Tabellenzeilen; lieber weniger Einlagen als eine zweite Seite
+- kleine Schrift (9 bis 10 pt), schmale Ränder, keine Leerzeilen
+- Wenn sie nicht passt, kürze, bevor du sie ausgibst.`,
+
+    `Aufbau jeder Karte:
 1. Kopfzeile „${kopf}“ (fortlaufend nummeriert), darunter ein kurzer Titel
-2. Lage in ein bis zwei Sätzen
+2. Lage in höchstens zwei kurzen Sätzen
 3. Aufträge aller Trupps in einer Zeile
 4. Ausrückfolge (welches Fahrzeug zuerst, welcher Trupp später nachrückt) und die Zugänge${mehrereFahrzeuge ? ' je Fahrzeug' : ''}
 5. Hinweiszeile: ${mehrereFahrzeuge ? 'eigene ASÜ je Fahrzeug, ' : ''}Zeit ab erster Anmeldung, Zahl der Trupps und wie viele gleichzeitig in der App, Funkregel der Übung
@@ -192,12 +201,12 @@ ${liste([...(wahl.funkregeln.length > 0 ? wahl.funkregeln : []), 'Gegensprechen 
       : `Baue keinen Atemschutznotfall (Mayday) ein.`,
 
     wahl.anhang
-      ? `Hänge nach den Karten einmal an: Musterfunksprüche für die wichtigsten Meldungen mit den Funkrufnamen von oben, einen kurzen Beobachtungsbogen für die Übungsleitung (worauf bei ASÜ und Funk zu achten ist) und Fragen für die Nachbesprechung.`
+      ? `Hänge nach den Karten einmal an: Musterfunksprüche für die wichtigsten Meldungen mit den Funkrufnamen von oben, einen kurzen Beobachtungsbogen für die Übungsleitung (worauf bei ASÜ und Funk zu achten ist) und Fragen für die Nachbesprechung. Der Anhang hat höchstens eine DIN-A4-Seite.`
       : '',
 
     wahl.druck
-      ? `Antworte auf Deutsch. Gib das ganze Drehbuch als ein zusammenhängendes, druckfertiges Dokument aus: ${eineKarte ? 'die Karte' : 'alle Karten der Reihe nach, jede auf einer eigenen DIN-A4-Seite (Hochformat, Seitenumbruch zwischen den Karten)'}${wahl.anhang ? ', danach der Anhang' : ''}. Es gibt keine getrennten Fassungen für Übungsleitung und Trupps: Alle Beteiligten dürfen das ganze Drehbuch sehen, auch die Einlagen der Übungsleitung stehen offen darin. Wenn du Dateien erzeugen kannst, erstelle das Drehbuch als PDF oder Word-Dokument; sonst gib es so aus, dass es sich direkt ausdrucken lässt (Tabellen, klare Seitenumbrüche).`
-      : `Antworte auf Deutsch. Gib jede Karte als Tabelle aus, die ausgedruckt auf eine DIN-A4-Seite passt. Wenn du Dateien erzeugen kannst, erstelle zusätzlich ein PDF mit einer Karte pro Seite.`,
+      ? `Antworte auf Deutsch. Gib das ganze Drehbuch als ein zusammenhängendes, druckfertiges Dokument aus: ${eineKarte ? 'die Karte' : `alle Karten der Reihe nach, jede auf ${umfang === 'eine DIN-A4-Seite' ? 'einer eigenen DIN-A4-Seite' : 'höchstens zwei eigenen DIN-A4-Seiten'} (Hochformat, Seitenumbruch zwischen den Karten)`}${wahl.anhang ? ', danach der Anhang' : ''}. Es gibt keine getrennten Fassungen für Übungsleitung und Trupps: Alle Beteiligten dürfen das ganze Drehbuch sehen, auch die Einlagen der Übungsleitung stehen offen darin. Wenn du Dateien erzeugen kannst, erstelle das Drehbuch als PDF oder Word-Dokument; sonst gib es so aus, dass es sich direkt ausdrucken lässt (Tabellen, klare Seitenumbrüche).`
+      : `Antworte auf Deutsch. Gib jede Karte als Tabelle aus, die ausgedruckt auf ${umfang} passt. Wenn du Dateien erzeugen kannst, erstelle zusätzlich ein PDF mit einer Karte pro Seite.`,
   ]
 
   return abschnitte.filter(Boolean).join('\n\n')
