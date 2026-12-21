@@ -1,8 +1,28 @@
 import react from '@vitejs/plugin-react'
+import { execSync } from 'node:child_process'
+import { readFileSync } from 'node:fs'
 import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
+const { version } = JSON.parse(readFileSync('./package.json', 'utf8')) as { version: string }
+
+/** Kurzer Commit, damit sich prüfen lässt, ob die Seite dem Stand von main entspricht */
+function commit(): string {
+  if (process.env.GITHUB_SHA) return process.env.GITHUB_SHA.slice(0, 7)
+  try {
+    const kurz = execSync('git rev-parse --short=7 HEAD').toString().trim()
+    const geaendert = execSync('git status --porcelain').toString().trim() !== ''
+    return geaendert ? `${kurz}+lokal` : kurz
+  } catch {
+    return 'unbekannt'
+  }
+}
+
 export default defineConfig({
+  define: {
+    __APP_VERSION__: JSON.stringify(version),
+    __APP_COMMIT__: JSON.stringify(commit()),
+  },
   // Relative Pfade, damit die Seite auch in einem Unterverzeichnis läuft.
   base: './',
   plugins: [

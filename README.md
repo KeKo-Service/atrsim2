@@ -1,0 +1,41 @@
+# ATrSim2
+
+Simulation von Atemschutztrupps für Ausbildung und Übung, zum Beispiel für die Atemschutzüberwachung. Jede Person
+verbraucht Luft, der Flaschendruck sinkt in Echtzeit. ATrSim2 läuft im Browser auf Handy, Tablet und PC, lässt sich als
+App installieren und funktioniert danach auch ohne Netz.
+
+**Nur für Ausbildung und Übung.**
+
+![Sechs Trupps im Einsatz](docs/bild-einsatz.png)
+
+## Funktionen
+
+- Bis zu sechs Trupps gleichzeitig, als 2er- oder 3er-Trupp, mit Funkrufnamen und echten oder zufälligen Namen
+- Gerätearten: 200 bar mit 2 Flaschen, 300 bar mit 6 l Stahl oder 6,8 l Composite, je 1 oder 2 Flaschen
+- Jede Person hat einen eigenen Luftverbrauch zwischen 0,80 und 1,30 l/s, abgeleitet aus Messungen an Einsatzkräften
+- Der Anfangsdruck streut wie in der Praxis. Absichtlich ist auch manche Flasche zu niedrig gefüllt, ohne Warnung: Das
+  sollen die Übenden selbst erkennen und die Flasche tauschen.
+- Start, Pause und Einsatzzeit je Trupp, dazu eine eigene Übungszeit
+- Keine Anmeldung, kein Server, keine Cookies, kein Tracking. Eingaben bleiben im Browser-Tab.
+
+Rechenmodell, Annahmen und Quellen stehen in [docs/Konzept.md](docs/Konzept.md).
+
+## Entwicklung
+
+Voraussetzung ist Node in der Version aus `.nvmrc`.
+
+```
+npm ci
+npm run dev     # Entwicklungsserver
+npm test        # Unit-Tests
+npm run build   # fertige Seite in dist/
+```
+
+Die Rechenlogik liegt ohne Abhängigkeit zur Oberfläche in `src/logik`, Grenzwerte zentral in
+`src/logik/konfiguration.ts`, Gerätearten in `src/logik/geraete.ts`. Zur Veröffentlichung siehe
+[docs/Bereitstellung.md](docs/Bereitstellung.md).
+
+## Lizenz
+
+[MIT](LICENSE) · KeKo-Service · [Impressum](https://keko-service.de/impressum/) ·
+[Datenschutz](https://keko-service.de/datenschutz/)

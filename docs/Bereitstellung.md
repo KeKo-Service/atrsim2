@@ -1,20 +1,38 @@
 # Bereitstellung
 
-ATrSim2 besteht nur aus statischen Dateien. Es braucht keinen Server-Dienst und keine Datenbank.
+ATrSim2 besteht nur aus statischen Dateien und wird über **GitHub Pages** veröffentlicht.
+
+## Ablauf
+
+Entwickelt und getestet wird lokal auf Feature-Branches. Jeder Pull Request wird von GitHub Actions geprüft
+(Workflow „Prüfung“: Tests und Build).
+
+Bereitgestellt wird nur ein Commit von `main`, und nur auf ausdrückliche Anweisung:
+
+```
+gh workflow run Bereitstellung --ref main
+```
+
+oder auf GitHub unter Actions, „Bereitstellung“, „Run workflow“. Der Workflow lehnt andere Branches ab, führt Tests
+und Build aus und gibt Version und Commit in der Zusammenfassung aus. Dieselben Angaben stehen in der Anwendung oben
+rechts; so lässt sich prüfen, ob die Seite dem Stand von `main` entspricht. Ein lokal gebauter Stand mit nicht
+committeten Änderungen trägt den Zusatz `+lokal`.
+
+## Lokal testen
 
 ```
 nvm use
 npm ci
 npm test
 npm run build
+npx vite preview --host <IP-Adresse>
 ```
 
-Danach den **Inhalt** von `dist/` auf den Webspace kopieren. Ein Unterverzeichnis ist möglich.
+Installieren und offline nutzen geht nur über HTTPS, lokal also nicht.
 
-- **HTTPS ist Pflicht**, sonst lässt sich die Anwendung nicht installieren und nicht offline nutzen.
-- `index.html` und `sw.js` sollte der Webserver nicht lange zwischenspeichern lassen (`Cache-Control: no-cache`), damit
-  neue Versionen ankommen. Die Dateien in `assets/` dürfen unbegrenzt zwischengespeichert werden.
+## Hinweise
+
 - Eine neue Version wird auf dem Gerät erst aktiv, wenn alle Fenster der Anwendung geschlossen wurden. So wechselt sie
   nie mitten in einer Übung.
-
-Vor der ersten Veröffentlichung klären: Adresse, Impressum und Datenschutzhinweis.
+- Impressum und Datenschutzerklärung verlinkt die Anwendung auf keko-service.de. Die Datenschutzerklärung muss GitHub
+  Pages als Hoster nennen.
