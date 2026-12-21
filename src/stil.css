@@ -243,11 +243,15 @@ input::placeholder { color: #7d868f; }
   color: var(--text);
   font: inherit;
 }
-.funkrufnamen { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 6px; }
+.zahlen { max-width: 560px; }
+.zeilen { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 6px; }
+.zeile { display: flex; gap: 6px; }
+.zeile > * { min-width: 0; flex: 1; }
+.zeile select { flex: 0 1 45%; }
 .feld { display: flex; flex-direction: column; gap: 4px; font-size: 0.85rem; color: var(--text-leise); }
 .feld input, .feld select, .feld textarea, .feld .knopfreihe { color: var(--text); font-size: 1rem; }
 .feld input[type='number'] { max-width: 120px; }
 .auswahl label { display: flex; align-items: center; gap: 8px; min-height: 34px; }
 .auswahl input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--text); }
-.auswahl .mayday { margin-top: 4px; font-weight: 600; }
+.auswahl .mayday label { margin-top: 4px; font-weight: 600; }
 .prompt { min-height: 240px; font-size: 0.8rem !important; line-height: 1.35; resize: vertical; }

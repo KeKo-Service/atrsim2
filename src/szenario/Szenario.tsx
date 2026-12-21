@@ -1,44 +1,82 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
+import { findeGeraet } from '../logik/geraete'
+import { MAX_TRUPPS } from '../logik/planung'
 import {
   baueSzenarioPrompt,
+  flaschenwahl,
+  funkregeln,
+  MAX_FAHRZEUGE,
+  MAX_KARTEN,
+  neuesFahrzeug,
   objekte,
   schwerpunkte,
   schwierigkeiten,
   standardWahl,
-  type Schwierigkeit,
   type SzenarioWahl,
 } from '../logik/szenario'
-import { MAX_TRUPPS } from '../logik/planung'
 import { Fuss, Titel } from '../oberflaeche/Rahmen'
 import { ladeZustand } from '../oberflaeche/speicher'
 
 const EIGENES = 'eigenes'
 
-/** Funkrufnamen aus der gerade eingerichteten Übung (gleicher Tab), sonst Trupp 1 bis 3 */
-function funkrufnamenDerUebung(): string[] {
+/** Funkrufnamen und Flaschenzahl aus der gerade eingerichteten Übung (gleicher Tab) */
+function wahlAusDerUebung(): SzenarioWahl {
   const { planung, trupps } = ladeZustand()
-  if (trupps) return trupps.map((t) => t.funkrufname)
-  return planung.trupps.slice(0, planung.anzahl ?? 3).map((t, i) => t.funkrufname.trim() || `Trupp ${i + 1}`)
+  const namen = trupps
+    ? trupps.map((t) => t.funkrufname)
+    : planung.trupps.slice(0, planung.anzahl ?? 3).map((t, i) => t.funkrufname.trim() || `Trupp ${i + 1}`)
+  const geraetId = trupps?.[0]?.geraetId ?? planung.geraetId
+  return standardWahl(namen, geraetId ? (findeGeraet(geraetId).flaschen === 1 ? 'eine' : 'zwei') : 'beide')
 }
 
+const bis = (n: number) => Array.from({ length: n }, (_, i) => i + 1)
+
+function Zahlen({ anzahl, wert, setze, name }: { anzahl: number; wert: number; setze: (n: number) => void; name: string }) {
+  return (
+    <div className="knopfreihe zahlen" role="group" aria-label={name}>
+      {bis(anzahl).map((n) => (
+        <button key={n} aria-pressed={wert === n} onClick={() => setze(n)}>
+          {n}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+function Haken({ an, setze, children }: { an: boolean; setze: (an: boolean) => void; children: ReactNode }) {
+  return (
+    <label>
+      <input type="checkbox" checked={an} onChange={(e) => setze(e.target.checked)} />
+      {children}
+    </label>
+  )
+}
+
+/** Schaltet einen Eintrag einer Liste um und hält die Reihenfolge der Vorlage */
+const umschalten = (vorlage: readonly string[], liste: string[], eintrag: string, an: boolean) =>
+  vorlage.filter((x) => (x === eintrag ? an : liste.includes(x)))
+
 export function Szenario() {
-  const [wahl, setWahl] = useState<SzenarioWahl>(() => standardWahl(funkrufnamenDerUebung()))
+  const [wahl, setWahl] = useState<SzenarioWahl>(wahlAusDerUebung)
   const [kopiert, setKopiert] = useState(false)
   const prompt = useMemo(() => baueSzenarioPrompt(wahl), [wahl])
   const eigenesObjekt = !(objekte as readonly string[]).includes(wahl.objekt)
+
   const aendere = (teil: Partial<SzenarioWahl>) => {
     setWahl((w) => ({ ...w, ...teil }))
     setKopiert(false)
   }
-  const setzeAnzahl = (anzahl: number) =>
+
+  const setzeFahrzeuge = (anzahl: number) =>
     aendere({
-      funkrufnamen: Array.from({ length: anzahl }, (_, i) => wahl.funkrufnamen[i] ?? `Trupp ${i + 1}`),
+      fahrzeuge: bis(anzahl).map((n) => wahl.fahrzeuge[n - 1] ?? neuesFahrzeug(n - 1)),
+      trupps: wahl.trupps.map((t, i) => ({ ...t, fahrzeug: i % anzahl })),
     })
-  const schalteSchwerpunkt = (s: string) =>
+
+  const setzeTrupps = (anzahl: number) =>
     aendere({
-      schwerpunkte: wahl.schwerpunkte.includes(s)
-        ? wahl.schwerpunkte.filter((x) => x !== s)
-        : schwerpunkte.filter((x) => x === s || wahl.schwerpunkte.includes(x)),
+      trupps: bis(anzahl).map((n) => wahl.trupps[n - 1] ?? { funkrufname: `Trupp ${n}`, fahrzeug: (n - 1) % wahl.fahrzeuge.length }),
+      gleichzeitig: wahl.gleichzeitig >= wahl.trupps.length ? anzahl : Math.min(wahl.gleichzeitig, anzahl),
     })
 
   const kopiere = async () => {
@@ -62,33 +100,104 @@ export function Szenario() {
       </header>
       <main className="szenario">
         <p className="erklaerung">
-          Hier entsteht ein Prompt für eine KI eurer Wahl (zum Beispiel ChatGPT, Claude oder Copilot). Er lässt ein
-          Drehbuch mit Lage, Zeitplan, Einlagekarten und Musterfunksprüchen erstellen, damit die Trupps etwas zu funken
-          haben und die Atemschutzüberwachung richtig gefordert ist. Die Drücke kommen aus ATrSim2. ATrSim2 sendet dabei
+          Hier entsteht ein Prompt für eine KI eurer Wahl (zum Beispiel ChatGPT, Claude oder Copilot). Er lässt
+          Drehbuchkarten erstellen: je Fahrzeug eine eigene Atemschutzüberwachung, ein Zeitplan in Minuten ab der ersten
+          Anmeldung und Einlagen, damit überall etwas zu funken ist. Die Drücke kommen aus ATrSim2. ATrSim2 sendet dabei
           nichts an eine KI: Ihr kopiert den Text und fügt ihn selbst ein.
         </p>
 
         <section className="schritt">
-          <h2>Trupps und Funkrufnamen</h2>
-          <div className="knopfreihe anzahl" role="group" aria-label="Anzahl Trupps">
-            {Array.from({ length: MAX_TRUPPS }, (_, i) => i + 1).map((n) => (
-              <button key={n} aria-pressed={wahl.funkrufnamen.length === n} onClick={() => setzeAnzahl(n)}>
-                {n}
-              </button>
+          <h2>Drehbuch</h2>
+          <label className="feld">
+            Feuerwehr (für die Kopfzeile, freiwillig)
+            <input
+              value={wahl.feuerwehr}
+              maxLength={60}
+              placeholder="z. B. Feuerwehr Musterstadt"
+              onChange={(e) => aendere({ feuerwehr: e.target.value })}
+            />
+          </label>
+          <div className="feld">
+            Anzahl Karten
+            <Zahlen anzahl={MAX_KARTEN} wert={wahl.karten} setze={(karten) => aendere({ karten })} name="Anzahl Karten" />
+          </div>
+        </section>
+
+        <section className="schritt">
+          <h2>Fahrzeuge mit eigener Atemschutzüberwachung</h2>
+          <Zahlen anzahl={MAX_FAHRZEUGE} wert={wahl.fahrzeuge.length} setze={setzeFahrzeuge} name="Anzahl Fahrzeuge" />
+          <div className="zeilen">
+            {wahl.fahrzeuge.map((f, i) => (
+              <div className="zeile" key={i}>
+                <input
+                  aria-label={`Fahrzeug ${i + 1}`}
+                  placeholder={`Fahrzeug ${i + 1}, z. B. LF 20`}
+                  value={f.bezeichnung}
+                  maxLength={30}
+                  onChange={(e) =>
+                    aendere({ fahrzeuge: wahl.fahrzeuge.map((x, j) => (j === i ? { ...x, bezeichnung: e.target.value } : x)) })
+                  }
+                />
+                <input
+                  aria-label={`Funkrufname Fahrzeug ${i + 1}`}
+                  placeholder="Funkrufname (freiwillig)"
+                  value={f.funkrufname}
+                  maxLength={40}
+                  onChange={(e) =>
+                    aendere({ fahrzeuge: wahl.fahrzeuge.map((x, j) => (j === i ? { ...x, funkrufname: e.target.value } : x)) })
+                  }
+                />
+              </div>
             ))}
           </div>
-          <div className="funkrufnamen">
-            {wahl.funkrufnamen.map((name, i) => (
-              <input
-                key={i}
-                aria-label={`Funkrufname Trupp ${i + 1}`}
-                value={name}
-                maxLength={40}
-                onChange={(e) =>
-                  aendere({ funkrufnamen: wahl.funkrufnamen.map((n, j) => (j === i ? e.target.value : n)) })
-                }
-              />
+          {wahl.fahrzeuge.length > 1 && (
+            <p className="erklaerung">
+              Paralleler Angriffsweg: Jedes Fahrzeug hat einen eigenen Zugang und eine eigene Überwachung, so wird an
+              allen Stellen gleichzeitig gefunkt.
+            </p>
+          )}
+        </section>
+
+        <section className="schritt">
+          <h2>Trupps</h2>
+          <Zahlen anzahl={MAX_TRUPPS} wert={wahl.trupps.length} setze={setzeTrupps} name="Anzahl Trupps" />
+          <div className="zeilen">
+            {wahl.trupps.map((t, i) => (
+              <div className="zeile" key={i}>
+                <input
+                  aria-label={`Funkrufname Trupp ${i + 1}`}
+                  value={t.funkrufname}
+                  maxLength={40}
+                  onChange={(e) =>
+                    aendere({ trupps: wahl.trupps.map((x, j) => (j === i ? { ...x, funkrufname: e.target.value } : x)) })
+                  }
+                />
+                {wahl.fahrzeuge.length > 1 && (
+                  <select
+                    aria-label={`Fahrzeug von Trupp ${i + 1}`}
+                    value={t.fahrzeug}
+                    onChange={(e) =>
+                      aendere({ trupps: wahl.trupps.map((x, j) => (j === i ? { ...x, fahrzeug: Number(e.target.value) } : x)) })
+                    }
+                  >
+                    {wahl.fahrzeuge.map((f, j) => (
+                      <option key={j} value={j}>
+                        {f.bezeichnung.trim() || `Fahrzeug ${j + 1}`}
+                      </option>
+                    ))}
+                  </select>
+                )}
+              </div>
             ))}
+          </div>
+          <div className="feld">
+            Gleichzeitig in ATrSim2
+            <Zahlen
+              anzahl={wahl.trupps.length}
+              wert={wahl.gleichzeitig}
+              setze={(gleichzeitig) => aendere({ gleichzeitig })}
+              name="Trupps gleichzeitig in ATrSim2"
+            />
           </div>
         </section>
 
@@ -120,14 +229,24 @@ export function Szenario() {
             Schwierigkeit
             <div className="knopfreihe" role="group" aria-label="Schwierigkeit">
               {schwierigkeiten.map((s) => (
-                <button key={s} aria-pressed={wahl.schwierigkeit === s} onClick={() => aendere({ schwierigkeit: s as Schwierigkeit })}>
+                <button key={s} aria-pressed={wahl.schwierigkeit === s} onClick={() => aendere({ schwierigkeit: s })}>
                   {s}
                 </button>
               ))}
             </div>
           </div>
+          <div className="feld">
+            Zeiten für Geräte mit
+            <div className="knopfreihe" role="group" aria-label="Flaschen">
+              {flaschenwahl.map((f) => (
+                <button key={f.wert} aria-pressed={wahl.flaschen === f.wert} onClick={() => aendere({ flaschen: f.wert })}>
+                  {f.text}
+                </button>
+              ))}
+            </div>
+          </div>
           <label className="feld">
-            Dauer in Minuten
+            Dauer je Karte in Minuten (bis alle mit 1 Flasche zurück sind)
             <input
               type="number"
               inputMode="numeric"
@@ -141,17 +260,37 @@ export function Szenario() {
         </section>
 
         <fieldset className="schritt auswahl">
-          <legend>Schwerpunkte</legend>
-          {schwerpunkte.map((s) => (
-            <label key={s}>
-              <input type="checkbox" checked={wahl.schwerpunkte.includes(s)} onChange={() => schalteSchwerpunkt(s)} />
-              {s}
-            </label>
+          <legend>Funkregeln der Übung</legend>
+          {funkregeln.map((r) => (
+            <Haken
+              key={r}
+              an={wahl.funkregeln.includes(r)}
+              setze={(an) => aendere({ funkregeln: umschalten(funkregeln, wahl.funkregeln, r, an) })}
+            >
+              {r}
+            </Haken>
           ))}
-          <label className="mayday">
-            <input type="checkbox" checked={wahl.mayday} onChange={(e) => aendere({ mayday: e.target.checked })} />
-            Atemschutznotfall (Mayday) mit Sicherheitstrupp einbauen
-          </label>
+        </fieldset>
+
+        <fieldset className="schritt auswahl">
+          <legend>Schwerpunkte und Einlagen</legend>
+          {schwerpunkte.map((s) => (
+            <Haken
+              key={s}
+              an={wahl.schwerpunkte.includes(s)}
+              setze={(an) => aendere({ schwerpunkte: umschalten(schwerpunkte, wahl.schwerpunkte, s, an) })}
+            >
+              {s}
+            </Haken>
+          ))}
+          <span className="mayday">
+            <Haken an={wahl.mayday} setze={(mayday) => aendere({ mayday })}>
+              Atemschutznotfall (Mayday) mit Sicherheitstrupp einbauen
+            </Haken>
+          </span>
+          <Haken an={wahl.anhang} setze={(anhang) => aendere({ anhang })}>
+            Anhang: Musterfunksprüche, Beobachtungsbogen, Fragen zur Nachbesprechung
+          </Haken>
         </fieldset>
 
         <section className="schritt">
@@ -160,7 +299,7 @@ export function Szenario() {
             <textarea
               rows={2}
               maxLength={500}
-              placeholder="z. B. nur ein Treppenraum, Übungsgelände der Wehr, Nachtübung"
+              placeholder="z. B. Übungsgelände der Wehr, Nachtübung, nur ein Treppenraum"
               value={wahl.besonderheiten}
               onChange={(e) => aendere({ besonderheiten: e.target.value })}
             />

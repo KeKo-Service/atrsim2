@@ -2,6 +2,13 @@
 
 Versionen nach dem Schema Haupt.Neben.Korrektur. ATrSim2 ist die Neuauflage von ATrSim und beginnt bei 2.0.0.
 
+## 2.3.0 – noch nicht veröffentlicht
+
+- Seite „Übungsszenario“ erstellt jetzt Drehbuchkarten: bis zu drei Fahrzeuge mit eigener Atemschutzüberwachung und
+  eigenem Zugang, Trupps je Fahrzeug, wie viele Trupps gleichzeitig in ATrSim2 laufen, Zeitspalten für 1 und 2
+  Flaschen, Funkregeln der Übung, mehrere Karten auf einmal, weitere Einlagen (Funkabbruch, Ablösung, undeutliche
+  Meldungen) und ein abwählbarer Anhang mit Musterfunksprüchen.
+
 ## 2.2.0 – 21.12.2026
 
 - Die Einrichtung zeigt oben nur noch die Überschrift ATrSim2, die Übungszeit erscheint erst in der Übung.

@@ -1,28 +1,65 @@
 import { expect, it } from 'vitest'
-import { baueSzenarioPrompt, schwerpunkte, standardWahl } from './szenario'
+import { baueSzenarioPrompt, GEMISCHT, schwerpunkte, standardWahl } from './szenario'
 
-it('nennt Funkrufnamen, Objekt, Dauer und Schwerpunkte', () => {
-  const prompt = baueSzenarioPrompt({ ...standardWahl(['Florian 1', ' Florian 2 ', '']), objekt: 'Tiefgarage', dauerMinuten: 45 })
-  expect(prompt).toContain('Atemschutztrupps (2) mit diesen Funkrufnamen: Florian 1, Florian 2')
+it('verteilt die Trupps auf die Fahrzeuge mit eigener ASÜ', () => {
+  const wahl = standardWahl(['AT 40', 'AT 44', 'WT 40', 'WT 44'])
+  wahl.fahrzeuge = [
+    { bezeichnung: 'MLF', funkrufname: 'Florian 40' },
+    { bezeichnung: 'LF 20', funkrufname: '' },
+  ]
+  wahl.gleichzeitig = 3
+  const prompt = baueSzenarioPrompt(wahl)
+  expect(prompt).toContain('MLF (Funkrufname Florian 40), eigene Atemschutzüberwachung (ASÜ): AT 40, WT 40')
+  expect(prompt).toContain('LF 20, eigene Atemschutzüberwachung (ASÜ): AT 44, WT 44')
+  expect(prompt).toContain('paralleler Angriffsweg')
+  expect(prompt).toContain('höchstens 3 Trupps gleichzeitig')
+  expect(prompt).toContain('freiem App-Platz')
+  expect(prompt).toContain('„1 Fl.“ und „2 Fl.“')
+})
+
+it('passt sich an ein Fahrzeug, eine Karte und eine Flasche an', () => {
+  const wahl = { ...standardWahl(['Trupp 1', 'Trupp 2']), flaschen: 'eine' as const, objekt: 'Tiefgarage', dauerMinuten: 40 }
+  wahl.fahrzeuge = [{ bezeichnung: 'HLF', funkrufname: '' }]
+  const prompt = baueSzenarioPrompt(wahl)
+  expect(prompt).toContain('Erstelle eine Drehbuchkarte')
   expect(prompt).toContain('Objekt: Tiefgarage')
-  expect(prompt).toContain('etwa 45 Minuten')
-  expect(prompt).toContain(`- ${schwerpunkte[0]}`)
-  expect(prompt).toContain('[Druck aus ATrSim2]')
+  expect(prompt).toContain('HLF, eigene Atemschutzüberwachung (ASÜ): Trupp 1, Trupp 2')
+  expect(prompt).not.toContain('paralleler Angriffsweg')
+  expect(prompt).toContain('eine Zeitspalte „1 Fl.“')
+  expect(prompt).toContain('etwa 40 Minuten')
+  expect(prompt).not.toContain('freiem App-Platz')
 })
 
-it('baut den Atemschutznotfall nur auf Wunsch ein', () => {
-  const ohne = baueSzenarioPrompt(standardWahl(['Trupp 1']))
-  expect(ohne).toContain('keinen Atemschutznotfall')
-  expect(ohne).not.toContain('Sicherheitstrupp')
-  const mit = baueSzenarioPrompt({ ...standardWahl(['Trupp 1']), mayday: true })
-  expect(mit).toContain('Mayday, Mayday, Mayday')
-  expect(mit).toContain('Sicherheitstrupp')
+it('nimmt Feuerwehr, mehrere Karten, Mayday und Anhang auf', () => {
+  const prompt = baueSzenarioPrompt({ ...standardWahl([]), feuerwehr: 'Feuerwehr Musterstadt', karten: 4, mayday: true })
+  expect(prompt).toContain('Erstelle 4 Drehbuchkarten')
+  expect(prompt).toContain('FEUERWEHR MUSTERSTADT / DREHBUCH / KARTE 01')
+  expect(prompt).toContain('je Karte ein anderes Objekt')
+  expect(prompt).toContain('in genau eine Karte')
+  expect(prompt).toContain('Mayday, Mayday, Mayday')
+  expect(prompt).toContain('Musterfunksprüche')
+  expect(prompt).toContain('Bei An- und Abmeldung alle Namen nennen')
 })
 
-it('fängt leere Angaben ab', () => {
-  const prompt = baueSzenarioPrompt({ ...standardWahl([]), objekt: ' ', dauerMinuten: 2, schwerpunkte: [], besonderheiten: '  ' })
-  expect(prompt).toContain('Funkrufnamen: Trupp 1')
+it('fängt leere und unsinnige Angaben ab', () => {
+  const prompt = baueSzenarioPrompt({
+    ...standardWahl([]),
+    trupps: [{ funkrufname: ' ', fahrzeug: 7 }],
+    fahrzeuge: [],
+    karten: 50,
+    objekt: ' ',
+    dauerMinuten: 2,
+    gleichzeitig: 9,
+    schwerpunkte: [],
+    anhang: false,
+  })
+  expect(prompt).toContain('Fahrzeug 1, eigene Atemschutzüberwachung (ASÜ): Trupp 1')
+  expect(prompt).toContain('Erstelle 10 Drehbuchkarten')
+  expect(prompt).toContain('läuft höchstens ein Trupp gleichzeitig')
   expect(prompt).toContain('etwa 10 Minuten')
-  expect(prompt).toContain(`- ${schwerpunkte[2]}`)
+  expect(prompt).toContain(`- ${schwerpunkte[0]}`)
+  expect(prompt).toContain('keinen Atemschutznotfall')
+  expect(prompt).not.toContain('Musterfunksprüche')
   expect(prompt).not.toContain('- Besonderheiten:')
+  expect(GEMISCHT).toBeTruthy()
 })

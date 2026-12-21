@@ -245,3 +245,8 @@ Vom 15.12.2026, soweit nicht anders angegeben:
   zum Kopieren in eine beliebige KI. Mayday mit Sicherheitstrupp ist wählbar, weil die Überwachung im Notfall zu
   selten geübt wird. Die Anwendung selbst ruft keine KI auf. Prompt-Baustein `src/logik/szenario.ts`, Seite
   `src/szenario/`.
+- 21.12.2026: Der Szenario-Prompt folgt dem Drehbuch, mit dem die Wehr des Nutzers schon geübt hat: je Fahrzeug eine eigene
+  Atemschutzüberwachung und ein eigener Zugang (paralleler Angriffsweg, damit an beiden Stellen gefunkt wird), Zeiten
+  in Minuten ab der ersten Anmeldung für 1 und 2 Flaschen, „nach Freigabe und freiem App-Platz“, wenn mehr Trupps
+  gemeldet sind als gleichzeitig in der App laufen, feste Blöcke für Druckkontrolle bei 1/3 und 2/3, Reaktion nach
+  Lage und einen Funkimpuls der Gruppenführung. Eine Karte je DIN-A4-Seite.
