@@ -2,18 +2,14 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { findeGeraet } from './logik/geraete'
 import { stelleTruppsAuf, type Planung } from './logik/planung'
 import { aktualisiere, type Trupp } from './logik/trupp'
+import { starteMitTrupp } from './logik/uhr'
 import { Einrichtung } from './oberflaeche/Einrichtung'
+import { Fuss, Titel } from './oberflaeche/Rahmen'
 import { ladeUebung, ladeZustand, speichereUebung, speichereZustand } from './oberflaeche/speicher'
 import { Truppspalte } from './oberflaeche/Truppspalte'
 import { Uebungsuhr } from './oberflaeche/Uebungsuhr'
 
 const ANZEIGETAKT_MS = 250
-
-/** Rechtliche Angaben des jeweiligen Betreibers, beim Bauen gesetzt (siehe docs/Bereitstellung.md) */
-const rechtliches = [
-  { text: 'Impressum', url: import.meta.env.VITE_IMPRESSUM_URL },
-  { text: 'Datenschutz', url: import.meta.env.VITE_DATENSCHUTZ_URL },
-].filter((link) => link.url)
 
 /** Höchstens drei Spalten, vier Trupps als zwei mal zwei */
 const spaltenFuer = (anzahl: number) => (anzahl === 4 ? 2 : Math.min(anzahl, 3))
@@ -72,20 +68,28 @@ export function App() {
     setZustand((z) => ({ ...z, trupps: null }))
   }
 
-  const aendereTrupp = (index: number, aktion: (trupp: Trupp) => Trupp) =>
-    setZustand((z) => (z.trupps ? { ...z, trupps: z.trupps.map((t, i) => (i === index ? aktion(t) : t)) } : z))
+  const aendereTrupp = (index: number, aktion: (trupp: Trupp) => Trupp) => {
+    const vorher = trupps?.[index]
+    if (!vorher) return
+    const nachher = aktion(vorher)
+    setZustand((z) => (z.trupps ? { ...z, trupps: z.trupps.map((t, i) => (i === index ? nachher : t)) } : z))
+    // Startet der erste Trupp, läuft die Übungszeit mit, falls sie noch nicht gestartet wurde.
+    if (vorher.phase !== 'laeuft' && nachher.phase === 'laeuft') setUebung((u) => starteMitTrupp(u, nachher.gestartetUm))
+  }
 
   return (
     <>
       <header className="kopf">
-        <Uebungsuhr uhr={uebung} jetzt={jetzt} setUhr={setUebung} />
-        {trupps && (
+        {trupps ? (
           <>
+            <Uebungsuhr uhr={uebung} jetzt={jetzt} setUhr={setUebung} />
             <span className="kopf-geraet">{findeGeraet(trupps[0]!.geraetId).bezeichnung}</span>
             <button onClick={neueUebung}>Neue Übung</button>
+            <span className="hinweis">ATrSim2 – nur für Ausbildung und Übung</span>
           </>
+        ) : (
+          <Titel />
         )}
-        <span className="hinweis">ATrSim2 – nur für Ausbildung und Übung</span>
       </header>
       {trupps ? (
         <main className="trupps" style={{ '--spalten': spaltenFuer(trupps.length) } as CSSProperties}>
@@ -96,17 +100,7 @@ export function App() {
       ) : (
         <Einrichtung planung={planung} setPlanung={setPlanung} onStart={starteUebung} />
       )}
-      <footer className="fuss">
-        ATrSim2 Version {__APP_VERSION__}
-        {rechtliches.map((link) => (
-          <span key={link.text}>
-            {' · '}
-            <a href={link.url} target="_blank" rel="noopener">
-              {link.text}
-            </a>
-          </span>
-        ))}
-      </footer>
+      <Fuss />
     </>
   )
 }

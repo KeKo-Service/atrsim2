@@ -20,6 +20,15 @@ export function starteUhr(uhr: Uhr, jetzt: number): Uhr {
   return uhr.gestartetUm === null ? { ...uhr, gestartetUm: jetzt } : uhr
 }
 
+/**
+ * Startet die Übungszeit mit dem ersten Trupp, wenn sie noch nie gestartet wurde. Eine von Hand pausierte oder
+ * schon gelaufene Uhr bleibt, wie sie ist.
+ */
+export function starteMitTrupp(uebung: Uhr, truppGestartetUm: number | null): Uhr {
+  const nochNieGestartet = uebung.gestartetUm === null && uebung.laufzeitMs === 0
+  return nochNieGestartet && truppGestartetUm !== null ? { laufzeitMs: 0, gestartetUm: truppGestartetUm } : uebung
+}
+
 export function pausiereUhr(uhr: Uhr, jetzt: number): Uhr {
   return uhr.gestartetUm === null ? uhr : { laufzeitMs: laufzeit(uhr, jetzt), gestartetUm: null }
 }

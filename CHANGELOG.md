@@ -2,6 +2,14 @@
 
 Versionen nach dem Schema Haupt.Neben.Korrektur. ATrSim2 ist die Neuauflage von ATrSim und beginnt bei 2.0.0.
 
+## 2.2.0 – 21.12.2026
+
+- Die Einrichtung zeigt oben nur noch die Überschrift ATrSim2, die Übungszeit erscheint erst in der Übung.
+- Die Übungszeit startet automatisch mit dem ersten Trupp, wenn sie noch nicht gestartet wurde. Eine von Hand
+  pausierte Übungszeit bleibt pausiert.
+- Neue Seite „Übungsszenario“ (Link am Seitenende): erstellt einen Prompt für eine KI eurer Wahl, die daraus ein
+  Übungsszenario für Atemschutzüberwachung und Funkverkehr macht, wahlweise mit Atemschutznotfall (Mayday).
+
 ## 2.1.0 – 21.12.2026
 
 - Die offizielle Adresse zählt Besuche mit dem eigenen Besucherzähler von KeKo, ohne Cookies und ohne gespeicherte

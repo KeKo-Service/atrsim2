@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { laufzeit, neueUhr, pausiereUhr, starteUhr } from './uhr'
+import { laufzeit, neueUhr, pausiereUhr, starteMitTrupp, starteUhr } from './uhr'
 
 it('zählt nur die Zeit zwischen Start und Pause', () => {
   expect(laufzeit(neueUhr(), 5000)).toBe(0)
@@ -17,4 +17,13 @@ it('ignoriert doppeltes Starten und doppeltes Pausieren', () => {
 
 it('verträgt eine zurückgestellte Systemuhr', () => {
   expect(laufzeit(starteUhr(neueUhr(), 10_000), 5000)).toBe(0)
+})
+
+it('startet die Übungszeit mit dem ersten Trupp, aber nur, wenn sie noch nie lief', () => {
+  expect(starteMitTrupp(neueUhr(), 7000)).toEqual({ laufzeitMs: 0, gestartetUm: 7000 })
+  expect(starteMitTrupp(neueUhr(), null)).toEqual(neueUhr())
+  const laeuft = starteUhr(neueUhr(), 1000)
+  expect(starteMitTrupp(laeuft, 7000)).toBe(laeuft)
+  const pausiert = pausiereUhr(laeuft, 3000)
+  expect(starteMitTrupp(pausiert, 7000)).toBe(pausiert)
 })
