@@ -146,7 +146,7 @@ export function Szenario() {
           <Zahlen anzahl={MAX_FAHRZEUGE} wert={wahl.fahrzeuge.length} setze={setzeFahrzeuge} name="Anzahl Fahrzeuge" />
           <div className="fahrzeuge">
             {wahl.fahrzeuge.map((f, i) => {
-              const setzeFeld = (feld: 'bezeichnung' | 'funkrufname' | 'asue', wert: string) =>
+              const setzeFeld = (feld: 'bezeichnung' | 'einheitsfuehrer' | 'asue', wert: string) =>
                 aendere({ fahrzeuge: wahl.fahrzeuge.map((x, j) => (j === i ? { ...x, [feld]: wert } : x)) })
               return (
                 <div className="fahrzeug" key={i}>
@@ -160,18 +160,18 @@ export function Szenario() {
                     />
                   </label>
                   <label className="feld">
-                    Funkrufname Fahrzeug
+                    Funkrufname Einheitsführer
                     <input
                       placeholder="freiwillig"
-                      value={f.funkrufname}
+                      value={f.einheitsfuehrer}
                       maxLength={40}
-                      onChange={(e) => setzeFeld('funkrufname', e.target.value)}
+                      onChange={(e) => setzeFeld('einheitsfuehrer', e.target.value)}
                     />
                   </label>
                   <label className="feld">
                     Funkrufname ASÜ
                     <input
-                      placeholder={`ASÜ ${f.bezeichnung.trim() || `Fahrzeug ${i + 1}`}`}
+                      placeholder="nur wenn abgegeben"
                       value={f.asue}
                       maxLength={40}
                       onChange={(e) => setzeFeld('asue', e.target.value)}
@@ -181,6 +181,11 @@ export function Szenario() {
               )
             })}
           </div>
+          <p className="erklaerung">
+            Funkrufnamen im Einsatzstellenfunk (z. B. 2-m-Band oder TETRA im DMO). Die Atemschutzüberwachung macht der
+            Einheitsführer. Gibt er sie ab, etwa an Melder oder Maschinist, deren Funkrufnamen bei „Funkrufname ASÜ“
+            eintragen.
+          </p>
           {wahl.fahrzeuge.length > 1 && (
             <p className="erklaerung">
               Paralleler Angriffsweg: Jedes Fahrzeug hat einen eigenen Zugang und eine eigene Überwachung, so wird an

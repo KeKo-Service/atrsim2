@@ -4,13 +4,14 @@ import { baueSzenarioPrompt, GEMISCHT, schwerpunkte, standardWahl } from './szen
 it('verteilt die Trupps auf die Fahrzeuge mit eigener ASÜ', () => {
   const wahl = standardWahl(['AT 40', 'AT 44', 'WT 40', 'WT 44'])
   wahl.fahrzeuge = [
-    { bezeichnung: 'MLF', funkrufname: 'Florian 40', asue: 'Atemschutzüberwachung 40' },
-    { bezeichnung: 'LF 20', funkrufname: '', asue: '' },
+    { bezeichnung: 'MLF', einheitsfuehrer: 'Florian 40', asue: 'Atemschutzüberwachung 40' },
+    { bezeichnung: 'LF 20', einheitsfuehrer: '', asue: '' },
   ]
   wahl.gleichzeitig = 3
   const prompt = baueSzenarioPrompt(wahl)
-  expect(prompt).toContain('MLF (Funkrufname Florian 40), eigene Atemschutzüberwachung mit Funkrufname „Atemschutzüberwachung 40“: AT 40, WT 40')
-  expect(prompt).toContain('LF 20, eigene Atemschutzüberwachung mit Funkrufname „ASÜ LF 20“: AT 44, WT 44')
+  expect(prompt).toContain('MLF: Einheitsführer „Florian 40“ hat die Atemschutzüberwachung abgegeben an „Atemschutzüberwachung 40“ (z. B. Melder oder Maschinist); Trupps: AT 40, WT 40')
+  expect(prompt).toContain('LF 20: Einheitsführer LF 20 macht die Atemschutzüberwachung selbst; Trupps: AT 44, WT 44')
+  expect(prompt).toContain('Einsatzstellenfunk (z. B. 2-m-Band oder TETRA im DMO)')
   expect(prompt).toContain('paralleler Angriffsweg')
   expect(prompt).toContain('höchstens 3 Trupps gleichzeitig')
   expect(prompt).toContain('freiem App-Platz')
@@ -19,11 +20,11 @@ it('verteilt die Trupps auf die Fahrzeuge mit eigener ASÜ', () => {
 
 it('passt sich an ein Fahrzeug, eine Karte und eine Flasche an', () => {
   const wahl = { ...standardWahl(['Trupp 1', 'Trupp 2']), flaschen: 'eine' as const, objekt: 'Tiefgarage', dauerMinuten: 40 }
-  wahl.fahrzeuge = [{ bezeichnung: 'HLF', funkrufname: '', asue: '' }]
+  wahl.fahrzeuge = [{ bezeichnung: 'HLF', einheitsfuehrer: 'Florian 1', asue: '' }]
   const prompt = baueSzenarioPrompt(wahl)
   expect(prompt).toContain('Erstelle eine Drehbuchkarte')
   expect(prompt).toContain('Objekt: Tiefgarage')
-  expect(prompt).toContain('HLF, eigene Atemschutzüberwachung mit Funkrufname „ASÜ HLF“: Trupp 1, Trupp 2')
+  expect(prompt).toContain('HLF: Einheitsführer „Florian 1“ macht die Atemschutzüberwachung selbst; Trupps: Trupp 1, Trupp 2')
   expect(prompt).not.toContain('paralleler Angriffsweg')
   expect(prompt).toContain('eine Zeitspalte „1 Fl.“')
   expect(prompt).toContain('etwa 40 Minuten')
@@ -53,7 +54,7 @@ it('fängt leere und unsinnige Angaben ab', () => {
     schwerpunkte: [],
     anhang: false,
   })
-  expect(prompt).toContain('Fahrzeug 1, eigene Atemschutzüberwachung mit Funkrufname „ASÜ Fahrzeug 1“: Trupp 1')
+  expect(prompt).toContain('Fahrzeug 1: Einheitsführer Fahrzeug 1 macht die Atemschutzüberwachung selbst; Trupps: Trupp 1')
   expect(prompt).toContain('Erstelle 10 Drehbuchkarten')
   expect(prompt).toContain('läuft höchstens ein Trupp gleichzeitig')
   expect(prompt).toContain('etwa 10 Minuten')
@@ -78,7 +79,7 @@ it('liefert auf Wunsch das ganze Drehbuch als ein Dokument zum Ausdrucken', () =
 
 it('erlaubt bei drei Fahrzeugen höchstens zwei Seiten je Karte', () => {
   const wahl = standardWahl(['A', 'B', 'C'])
-  wahl.fahrzeuge = [0, 1, 2].map((i) => ({ bezeichnung: `F${i}`, funkrufname: '', asue: '' }))
+  wahl.fahrzeuge = [0, 1, 2].map((i) => ({ bezeichnung: `F${i}`, einheitsfuehrer: '', asue: '' }))
   const prompt = baueSzenarioPrompt({ ...wahl, karten: 2 })
   expect(prompt).toContain('vollständig auf höchstens zwei DIN-A4-Seiten im Hochformat passen')
   expect(prompt).toContain('höchstens zwei eigenen DIN-A4-Seiten')
