@@ -1,7 +1,8 @@
 import { stelleTruppAuf, type Trupp, type Truppstaerke } from './trupp'
 import { wuerfleNamen, type Zufallsquelle } from './zufall'
 
-export const MAX_TRUPPS = 6
+/** Drei Fahrzeuge mit je einer Überwachungstafel für drei Trupps */
+export const MAX_TRUPPS = 9
 const MAX_STAERKE = 3
 
 export interface TruppPlan {
@@ -12,7 +13,7 @@ export interface TruppPlan {
 }
 
 /**
- * Einrichtung einer Übung. Pläne gibt es immer für alle sechs Trupps, damit Eingaben beim Ändern der Anzahl
+ * Einrichtung einer Übung. Pläne gibt es immer für alle MAX_TRUPPS Trupps, damit Eingaben beim Ändern der Anzahl
  * erhalten bleiben.
  */
 export interface Planung {
@@ -34,6 +35,22 @@ export function neuePlanung(zufall: Zufallsquelle): Planung {
     geraetId: null,
     trupps: verteileNamen(zufall).map((namen, i) => ({ funkrufname: standardFunkrufname(i), staerke: 2, namen })),
   }
+}
+
+/**
+ * Ergänzt einen gespeicherten Stand mit weniger Plänen (bis Version 2.2 waren es sechs) um weitere Trupps mit
+ * Zufallsnamen, die noch nicht vergeben sind. Vorhandene Eingaben bleiben unverändert.
+ */
+export function ergaenzePlaene(planung: Planung, zufall: Zufallsquelle): Planung {
+  const fehlen = MAX_TRUPPS - planung.trupps.length
+  if (fehlen <= 0) return planung
+  const namen = wuerfleNamen(fehlen * MAX_STAERKE, planung.trupps.flatMap((t) => t.namen), zufall)
+  const neu = Array.from({ length: fehlen }, (_, i) => ({
+    funkrufname: standardFunkrufname(planung.trupps.length + i),
+    staerke: 2 as const,
+    namen: namen.slice(i * MAX_STAERKE, (i + 1) * MAX_STAERKE),
+  }))
+  return { ...planung, trupps: [...planung.trupps, ...neu] }
 }
 
 export function aenderePlan(planung: Planung, index: number, aenderung: Partial<TruppPlan>): Planung {

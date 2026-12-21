@@ -1,5 +1,5 @@
 import { geraete } from '../logik/geraete'
-import { MAX_TRUPPS, neuePlanung, type Planung } from '../logik/planung'
+import { ergaenzePlaene, MAX_TRUPPS, neuePlanung, type Planung } from '../logik/planung'
 import type { Trupp } from '../logik/trupp'
 import { neueUhr, type Uhr } from '../logik/uhr'
 import type { Zufallsquelle } from '../logik/zufall'
@@ -49,6 +49,10 @@ export function leseZustand(text: string | null, zufall: Zufallsquelle = Math.ra
   if (text === null) return neu()
   try {
     const z = JSON.parse(text) as Zustand
+    // Stände mit weniger Plänen (bis 2.2: sechs) werden ergänzt statt verworfen.
+    if (Array.isArray(z?.planung?.trupps) && z.planung.trupps.length >= 1 && z.planung.trupps.length < MAX_TRUPPS) {
+      z.planung = ergaenzePlaene(z.planung, zufall)
+    }
     const trupps = z.trupps
     const brauchbar =
       istPlanung(z.planung) &&

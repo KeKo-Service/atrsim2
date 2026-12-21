@@ -73,6 +73,7 @@ button svg { width: 1.1em; height: 1.1em; fill: currentColor; vertical-align: -0
 .uebungsuhr { display: flex; align-items: center; gap: 12px; }
 .zeit { font-weight: 700; font-size: 1.15rem; font-variant-numeric: tabular-nums; }
 .kopf-geraet { font-size: 0.8rem; color: var(--text-leise); }
+.kopf .rechts { margin-left: auto; }
 .hinweis { margin-left: auto; font-size: 0.7rem; color: var(--text-leise); }
 .titel { margin: 0; font-size: 1.6rem; font-style: italic; letter-spacing: 0.01em; }
 .titel small { margin-left: 0.5em; font-size: 0.8rem; font-style: normal; font-weight: 400; color: var(--text-leise); }
@@ -198,6 +199,8 @@ input::placeholder { color: #7d868f; }
 /* Handy im Querformat: schmale Spalten, wenig Höhe */
 @media (min-width: 600px) and (max-width: 999px) {
   .beschriftung { display: none; }
+  /* Der Hinweis steht in der Einrichtung; in der Übung zählt jede Zeile. */
+  .hinweis { display: none; }
 }
 @media (max-height: 450px) and (orientation: landscape) {
   .trupp { gap: 4px; padding: 4px 5px; }

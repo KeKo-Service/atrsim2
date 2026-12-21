@@ -64,7 +64,7 @@ Oben steht die **Übungszeit** mit eigenem Start, Pause und Zurücksetzen. Sie i
    Trupp, fragt die Anwendung kurz nach.
 
 „Neue Übung“ im Kopf führt zurück zur Einrichtung; die Eingaben bleiben erhalten. Bis zu drei Trupps stehen
-nebeneinander, vier als zwei mal zwei, fünf und sechs in zwei Reihen zu drei. Im Hochformat stehen sie untereinander.
+nebeneinander, vier als zwei mal zwei, fünf und sechs in zwei Reihen zu drei, sieben bis neun in drei Reihen zu drei. Im Hochformat stehen sie untereinander.
 Eingetragene Namen bleiben nur im Browser-Tab (`sessionStorage`) und werden nirgends übertragen.
 
 Kopf je Trupp: Funkrufname und Truppstärke. Karte je Truppmitglied: Funktion (`TrpFü` bzw. `Trupp`), Name, Druck in bar, Verbrauch Q in l/s, verfügbare Luft in
@@ -250,3 +250,7 @@ Vom 15.12.2026, soweit nicht anders angegeben:
   in Minuten ab der ersten Anmeldung für 1 und 2 Flaschen, „nach Freigabe und freiem App-Platz“, wenn mehr Trupps
   gemeldet sind als gleichzeitig in der App laufen, feste Blöcke für Druckkontrolle bei 1/3 und 2/3, Reaktion nach
   Lage und einen Funkimpuls der Gruppenführung. Eine Karte je DIN-A4-Seite.
+- 21.12.2026: Bis zu neun Trupps, weil eine Überwachungstafel drei Trupps fasst und bis zu drei Fahrzeuge geübt werden.
+  Gespeicherte Stände mit sechs Plänen werden ergänzt, nicht verworfen.
+- 21.12.2026: „Alles zurücksetzen“ in der Übung (alle Trupps und Übungszeit auf 0, Flaschen neu ausgelost) und in der
+  Einrichtung (alle Eingaben auf den Anfang), jeweils mit Rückfrage.

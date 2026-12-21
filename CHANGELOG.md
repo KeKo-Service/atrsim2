@@ -8,6 +8,12 @@ Versionen nach dem Schema Haupt.Neben.Korrektur. ATrSim2 ist die Neuauflage von 
   eigenem Zugang, Trupps je Fahrzeug, wie viele Trupps gleichzeitig in ATrSim2 laufen, Zeitspalten für 1 und 2
   Flaschen, Funkregeln der Übung, mehrere Karten auf einmal, weitere Einlagen (Funkabbruch, Ablösung, undeutliche
   Meldungen) und ein abwählbarer Anhang mit Musterfunksprüchen.
+- Bis zu neun Trupps (drei Fahrzeuge mit je einer Überwachungstafel für drei Trupps). Gespeicherte Eingaben mit sechs
+  Trupps bleiben erhalten.
+- Knopf „Alles zurücksetzen“: in der Übung alle Trupps und die Übungszeit auf 0 (gleiche Personen, neu ausgeloste
+  Flaschen), in der Einrichtung alle Eingaben auf den Anfang. Beides mit Rückfrage.
+- In der Übung entfällt der Hinweis „nur für Ausbildung und Übung“ auf Handys im Querformat, damit die Kopfzeile in
+  eine Zeile passt. In der Einrichtung steht er weiter.
 
 ## 2.2.0 – 21.12.2026
 
