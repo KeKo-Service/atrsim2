@@ -34,3 +34,15 @@ it('stellt die Übungsuhr wieder her und beginnt bei unbrauchbarem Stand neu', (
     expect(leseUhr(text)).toEqual({ laufzeitMs: 0, gestartetUm: null })
   }
 })
+
+it('ergänzt einen Stand mit sechs Trupps (bis 2.2) auf alle Trupps und behält die Eingaben', () => {
+  const alt = { ...neuePlanung(Math.random), anzahl: 6, geraetId: '300-stahl-1' }
+  alt.trupps = alt.trupps.slice(0, 6).map((t, i) => ({ ...t, funkrufname: `AT ${i}` }))
+  const z = leseZustand(JSON.stringify({ planung: alt, trupps: null }))
+  expect(z.planung.trupps).toHaveLength(9)
+  expect(z.planung.trupps.slice(0, 6)).toEqual(alt.trupps)
+  expect(z.planung.trupps.slice(6).map((t) => t.funkrufname)).toEqual(['Trupp 7', 'Trupp 8', 'Trupp 9'])
+  const namen = z.planung.trupps.flatMap((t) => t.namen)
+  expect(new Set(namen).size).toBe(27)
+  expect(z.planung.anzahl).toBe(6)
+})

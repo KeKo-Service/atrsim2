@@ -6,11 +6,11 @@ import {
 const alleNamen = (p: { trupps: { namen: string[] }[] }) => p.trupps.flatMap((t) => t.namen)
 
 describe('Planung', () => {
-  it('belegt sechs Trupps mit Funkrufnamen und verschiedenen Zufallsnamen vor', () => {
+  it('belegt alle Trupps mit Funkrufnamen und verschiedenen Zufallsnamen vor', () => {
     const p = neuePlanung(Math.random)
     expect(p.anzahl).toBeNull()
     expect(p.geraetId).toBeNull()
-    expect(p.trupps.map((t) => t.funkrufname)).toEqual(['Trupp 1', 'Trupp 2', 'Trupp 3', 'Trupp 4', 'Trupp 5', 'Trupp 6'])
+    expect(p.trupps.map((t) => t.funkrufname)).toEqual(Array.from({ length: 9 }, (_, i) => `Trupp ${i + 1}`))
     expect(new Set(alleNamen(p)).size).toBe(MAX_TRUPPS * 3)
   })
 

@@ -2,6 +2,26 @@
 
 Versionen nach dem Schema Haupt.Neben.Korrektur. ATrSim2 ist die Neuauflage von ATrSim und beginnt bei 2.0.0.
 
+## 2.3.0 – 22.12.2026
+
+- Seite „Übungsszenario“ erstellt jetzt Drehbuchkarten: bis zu drei Fahrzeuge mit eigener Atemschutzüberwachung und
+  eigenem Zugang, je Fahrzeug 1 bis 3 Trupps mit Funkrufnamen, eine Zeitspalte für die Übungsdauer, Funkregeln der
+  Übung, mehrere Karten auf einmal, weitere Einlagen (Funkabbruch, Ablösung, undeutliche
+  Meldungen) und ein abwählbarer Anhang mit Musterfunksprüchen.
+- „Prompt kopieren“ funktioniert auch ohne https (z. B. selbst gehostet im eigenen Netz).
+- Auswahl „Ganzes Drehbuch zum Ausdrucken“: die KI liefert alle Karten und den Anhang als ein Dokument, eine Karte pro
+  DIN-A4-Seite, ohne getrennte Fassungen für Übungsleitung und Trupps.
+- Der Prompt verlangt kompakte Karten: jede auf eine DIN-A4-Seite, bei drei Fahrzeugen höchstens zwei Seiten
+  (Stichworte, begrenzte Zeilenzahl, kurze feste Blöcke, Anhang höchstens eine Seite).
+- Je Fahrzeug Funkrufname des Einheitsführers und, wenn er die Atemschutzüberwachung abgibt (z. B. an Melder oder
+  Maschinist), der Funkrufname der ASÜ. Gemeint sind Funkrufnamen im Einsatzstellenfunk (2-m-Band oder TETRA im DMO).
+- Bis zu neun Trupps (drei Fahrzeuge mit je einer Überwachungstafel für drei Trupps). Gespeicherte Eingaben mit sechs
+  Trupps bleiben erhalten.
+- Knopf „Alles zurücksetzen“: in der Übung alle Trupps und die Übungszeit auf 0 (gleiche Personen, neu ausgeloste
+  Flaschen), in der Einrichtung alle Eingaben auf den Anfang. Beides mit Rückfrage.
+- In der Übung entfällt der Hinweis „nur für Ausbildung und Übung“ auf Handys im Querformat, damit die Kopfzeile in
+  eine Zeile passt. In der Einrichtung steht er weiter.
+
 ## 2.2.0 – 21.12.2026
 
 - Die Einrichtung zeigt oben nur noch die Überschrift ATrSim2, die Übungszeit erscheint erst in der Übung.

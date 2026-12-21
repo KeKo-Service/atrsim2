@@ -10,16 +10,16 @@ App installieren und funktioniert danach auch ohne Netz.
 
 ## Funktionen
 
-- Bis zu sechs Trupps gleichzeitig, als 2er- oder 3er-Trupp, mit Funkrufnamen und echten oder zufälligen Namen
+- Bis zu neun Trupps gleichzeitig (drei Fahrzeuge mit je einer Überwachungstafel für drei Trupps), als 2er- oder 3er-Trupp, mit Funkrufnamen und echten oder zufälligen Namen
 - Gerätearten: 200 bar mit 2 Flaschen, 300 bar mit 6 l Stahl oder 6,8 l Composite, je 1 oder 2 Flaschen
 - Jede Person hat einen eigenen Luftverbrauch zwischen 0,80 und 1,30 l/s, abgeleitet aus Messungen an Einsatzkräften
 - Der Anfangsdruck streut wie in der Praxis. Absichtlich ist auch manche Flasche zu niedrig gefüllt, ohne Warnung: Das
   sollen die Übenden selbst erkennen und die Flasche tauschen.
 - Start, Pause und Einsatzzeit je Trupp, dazu eine eigene Übungszeit. Sie startet mit dem ersten Trupp, falls sie noch
-  nicht läuft.
-- Seite „Übungsszenario“: erstellt einen Prompt für eine KI eurer Wahl, die daraus ein Drehbuch mit Lage, Zeitplan,
-  Einlagekarten und Musterfunksprüchen macht, wahlweise mit Atemschutznotfall (Mayday). ATrSim2 sendet dabei nichts an
-  eine KI.
+  nicht läuft. „Alles zurücksetzen“ stellt alle Trupps und die Übungszeit auf 0, in der Einrichtung alle Eingaben.
+- Seite „Übungsszenario“: erstellt einen Prompt für eine KI eurer Wahl, die daraus Drehbuchkarten macht: je Fahrzeug
+  eine eigene Atemschutzüberwachung (paralleler Angriffsweg), je Fahrzeug bis zu drei Trupps, Zeitplan für die Übungsdauer, Einlagen,
+  wahlweise mit Atemschutznotfall (Mayday). ATrSim2 sendet dabei nichts an eine KI.
 - Keine Anmeldung, kein Server, keine Cookies. Eingaben bleiben im Browser-Tab und werden nie übertragen.
 - Die offizielle Adresse zählt Besuche mit dem eigenen Zähler von KeKo, ohne Cookies und ohne gespeicherte IP-Adressen
   (gemeldet wird nur „geöffnet“, „Übung gestartet“, „neue Übung“, „Szenario-Seite geöffnet“). Selbst gebaute Fassungen zählen nichts.

@@ -73,6 +73,7 @@ button svg { width: 1.1em; height: 1.1em; fill: currentColor; vertical-align: -0
 .uebungsuhr { display: flex; align-items: center; gap: 12px; }
 .zeit { font-weight: 700; font-size: 1.15rem; font-variant-numeric: tabular-nums; }
 .kopf-geraet { font-size: 0.8rem; color: var(--text-leise); }
+.kopf .rechts { margin-left: auto; }
 .hinweis { margin-left: auto; font-size: 0.7rem; color: var(--text-leise); }
 .titel { margin: 0; font-size: 1.6rem; font-style: italic; letter-spacing: 0.01em; }
 .titel small { margin-left: 0.5em; font-size: 0.8rem; font-style: normal; font-weight: 400; color: var(--text-leise); }
@@ -198,6 +199,8 @@ input::placeholder { color: #7d868f; }
 /* Handy im Querformat: schmale Spalten, wenig Höhe */
 @media (min-width: 600px) and (max-width: 999px) {
   .beschriftung { display: none; }
+  /* Der Hinweis steht in der Einrichtung; in der Übung zählt jede Zeile. */
+  .hinweis { display: none; }
 }
 @media (max-height: 450px) and (orientation: landscape) {
   .trupp { gap: 4px; padding: 4px 5px; }
@@ -243,11 +246,28 @@ input::placeholder { color: #7d868f; }
   color: var(--text);
   font: inherit;
 }
-.funkrufnamen { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 6px; }
+.zahlen { max-width: 560px; }
+.fahrzeuge { display: flex; flex-direction: column; gap: 8px; }
+.fahrzeug {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  border: 1px solid var(--rahmen);
+  border-radius: 8px;
+}
+.fahrzeug h3 { margin: 0; font-size: 1rem; }
+.fahrzeug-felder, .trupp-namen { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.fahrzeug .zahlen { max-width: 200px; }
+@media (max-width: 599px) {
+  .fahrzeug-felder { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fahrzeug-felder > :last-child { grid-column: 1 / -1; }
+  .trupp-namen { grid-template-columns: minmax(0, 1fr); }
+}
 .feld { display: flex; flex-direction: column; gap: 4px; font-size: 0.85rem; color: var(--text-leise); }
 .feld input, .feld select, .feld textarea, .feld .knopfreihe { color: var(--text); font-size: 1rem; }
 .feld input[type='number'] { max-width: 120px; }
 .auswahl label { display: flex; align-items: center; gap: 8px; min-height: 34px; }
 .auswahl input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--text); }
-.auswahl .mayday { margin-top: 4px; font-weight: 600; }
+.auswahl .mayday label { margin-top: 4px; font-weight: 600; }
 .prompt { min-height: 240px; font-size: 0.8rem !important; line-height: 1.35; resize: vertical; }

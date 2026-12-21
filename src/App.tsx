@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { findeGeraet } from './logik/geraete'
-import { stelleTruppsAuf, type Planung } from './logik/planung'
-import { aktualisiere, type Trupp } from './logik/trupp'
-import { starteMitTrupp } from './logik/uhr'
+import { neuePlanung, stelleTruppsAuf, type Planung } from './logik/planung'
+import { aktualisiere, setzeTruppZurueck, type Trupp } from './logik/trupp'
+import { neueUhr, starteMitTrupp } from './logik/uhr'
 import { Einrichtung } from './oberflaeche/Einrichtung'
 import { Fuss, Titel } from './oberflaeche/Rahmen'
 import { ladeUebung, ladeZustand, speichereUebung, speichereZustand } from './oberflaeche/speicher'
@@ -68,6 +68,23 @@ export function App() {
     setZustand((z) => ({ ...z, trupps: null }))
   }
 
+  const nochNichtsGelaufen =
+    (trupps ?? []).every((t) => t.phase === 'bereit') && uebung.gestartetUm === null && uebung.laufzeitMs === 0
+
+  /** In der Übung: alle Trupps und die Übungszeit auf 0, gleiche Personen, neu ausgeloste Flaschen */
+  const allesZuruecksetzen = () => {
+    if (!confirm('Alle Trupps und die Übungszeit auf 0 zurücksetzen? Die Flaschen werden neu ausgelost.')) return
+    setZustand((z) => (z.trupps ? { ...z, trupps: z.trupps.map((t) => setzeTruppZurueck(t, Math.random)) } : z))
+    setUebung(neueUhr())
+  }
+
+  /** In der Einrichtung: alle Eingaben auf den Anfang */
+  const eingabenZuruecksetzen = () => {
+    if (!confirm('Alle Eingaben löschen und von vorne beginnen? Anzahl, Flaschentyp, Funkrufnamen und Namen werden zurückgesetzt.')) return
+    setZustand({ planung: neuePlanung(Math.random), trupps: null })
+    setUebung(neueUhr())
+  }
+
   const aendereTrupp = (index: number, aktion: (trupp: Trupp) => Trupp) => {
     const vorher = trupps?.[index]
     if (!vorher) return
@@ -85,10 +102,18 @@ export function App() {
             <Uebungsuhr uhr={uebung} jetzt={jetzt} setUhr={setUebung} />
             <span className="kopf-geraet">{findeGeraet(trupps[0]!.geraetId).bezeichnung}</span>
             <button onClick={neueUebung}>Neue Übung</button>
+            <button disabled={nochNichtsGelaufen} onClick={allesZuruecksetzen}>
+              Alles zurücksetzen
+            </button>
             <span className="hinweis">ATrSim2 – nur für Ausbildung und Übung</span>
           </>
         ) : (
-          <Titel />
+          <>
+            <Titel />
+            <button className="rechts" onClick={eingabenZuruecksetzen}>
+              Alles zurücksetzen
+            </button>
+          </>
         )}
       </header>
       {trupps ? (
