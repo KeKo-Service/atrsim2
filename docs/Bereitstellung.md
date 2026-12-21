@@ -16,7 +16,7 @@ gh workflow run Bereitstellung --ref main
 
 oder auf GitHub unter Actions, „Bereitstellung“, „Run workflow“. Der Workflow lehnt andere Branches ab, führt Tests
 und Build aus und gibt Version und Commit in der Zusammenfassung aus. Dieselben Angaben stehen in der Anwendung oben
-rechts; so lässt sich prüfen, ob die Seite dem Stand von `main` entspricht. Ein lokal gebauter Stand mit nicht
+rechts, z. B. „ATrSim2 Version 2.0.0 (1dcd897)“; so lässt sich prüfen, ob die Seite dem Stand von `main` entspricht. Ein lokal gebauter Stand mit nicht
 committeten Änderungen trägt den Zusatz `+lokal`.
 
 ## Lokal testen

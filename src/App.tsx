@@ -76,10 +76,10 @@ export function App() {
           </>
         )}
         <span className="hinweis">
-          ATrSim2 – nur für Ausbildung und Übung ·{' '}
-          <span title="Version und Commit">
-            {__APP_VERSION__} · {__APP_COMMIT__}
-          </span>
+          <span title={`Commit ${__APP_COMMIT__}`}>
+            ATrSim2 Version {__APP_VERSION__} ({__APP_COMMIT__})
+          </span>{' '}
+          – nur für Ausbildung und Übung
           {rechtliches.map((link) => (
             <span key={link.text}>
               {' · '}
