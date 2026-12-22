@@ -81,6 +81,16 @@ button svg { width: 1.1em; height: 1.1em; fill: currentColor; vertical-align: -0
 /* Version und rechtliche Links am Seitenende */
 .fuss { padding: 6px 0 4px; text-align: center; font-size: 0.7rem; color: var(--text-leise); }
 .fuss a { color: inherit; }
+.sprachwahl {
+  padding: 0 2px;
+  border: 1px solid var(--rahmen);
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+.sprachwahl option { background: var(--grund); color: var(--text); }
+.beschreibung p + p { margin-top: 4px; }
 
 /* Einrichtung */
 .einrichtung {

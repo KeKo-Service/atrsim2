@@ -8,13 +8,18 @@ import { Fuss, Titel } from './oberflaeche/Rahmen'
 import { ladeUebung, ladeZustand, speichereUebung, speichereZustand } from './oberflaeche/speicher'
 import { Truppspalte } from './oberflaeche/Truppspalte'
 import { Uebungsuhr } from './oberflaeche/Uebungsuhr'
+import { SprachKontext, useSprachwahl, type Texte } from './sprache'
 
 const ANZEIGETAKT_MS = 250
+
+const seitentitel = () => 'ATrSim2'
 
 /** Höchstens drei Spalten, vier Trupps als zwei mal zwei */
 const spaltenFuer = (anzahl: number) => (anzahl === 4 ? 2 : Math.min(anzahl, 3))
 
 export function App() {
+  const sprachwahl = useSprachwahl(seitentitel)
+  const t: Texte = sprachwahl.t
   const [zustand, setZustand] = useState(ladeZustand)
   const [uebung, setUebung] = useState(ladeUebung)
   const [jetzt, setJetzt] = useState(Date.now)
@@ -58,13 +63,13 @@ export function App() {
   const setPlanung = (neu: Planung) => setZustand((z) => ({ ...z, planung: neu }))
 
   const starteUebung = () => {
-    const aufgestellt = stelleTruppsAuf(planung, Math.random)
+    const aufgestellt = stelleTruppsAuf(planung, Math.random, t.trupp)
     if (aufgestellt) setZustand((z) => ({ ...z, trupps: aufgestellt }))
   }
 
   const neueUebung = () => {
     const begonnen = (trupps ?? []).some((t) => t.phase !== 'bereit')
-    if (begonnen && !confirm('Übung beenden und neu einrichten? Die Eingaben bleiben erhalten.')) return
+    if (begonnen && !confirm(t.frageNeueUebung)) return
     setZustand((z) => ({ ...z, trupps: null }))
   }
 
@@ -73,14 +78,14 @@ export function App() {
 
   /** In der Übung: alle Trupps und die Übungszeit auf 0, gleiche Personen, neu ausgeloste Flaschen */
   const allesZuruecksetzen = () => {
-    if (!confirm('Alle Trupps und die Übungszeit auf 0 zurücksetzen? Die Flaschen werden neu ausgelost.')) return
+    if (!confirm(t.frageAllesZurueck)) return
     setZustand((z) => (z.trupps ? { ...z, trupps: z.trupps.map((t) => setzeTruppZurueck(t, Math.random)) } : z))
     setUebung(neueUhr())
   }
 
   /** In der Einrichtung: alle Eingaben auf den Anfang */
   const eingabenZuruecksetzen = () => {
-    if (!confirm('Alle Eingaben löschen und von vorne beginnen? Anzahl, Flaschentyp, Funkrufnamen und Namen werden zurückgesetzt.')) return
+    if (!confirm(t.frageEingabenZurueck)) return
     setZustand({ planung: neuePlanung(Math.random), trupps: null })
     setUebung(neueUhr())
   }
@@ -95,23 +100,23 @@ export function App() {
   }
 
   return (
-    <>
+    <SprachKontext.Provider value={sprachwahl}>
       <header className="kopf">
         {trupps ? (
           <>
             <Uebungsuhr uhr={uebung} jetzt={jetzt} setUhr={setUebung} />
-            <span className="kopf-geraet">{findeGeraet(trupps[0]!.geraetId).bezeichnung}</span>
-            <button onClick={neueUebung}>Neue Übung</button>
+            <span className="kopf-geraet">{t.geraet(findeGeraet(trupps[0]!.geraetId))}</span>
+            <button onClick={neueUebung}>{t.neueUebung}</button>
             <button disabled={nochNichtsGelaufen} onClick={allesZuruecksetzen}>
-              Alles zurücksetzen
+              {t.allesZuruecksetzen}
             </button>
-            <span className="hinweis">ATrSim2 – nur für Ausbildung und Übung</span>
+            <span className="hinweis">ATrSim2 – {t.untertitel}</span>
           </>
         ) : (
           <>
             <Titel />
             <button className="rechts" onClick={eingabenZuruecksetzen}>
-              Alles zurücksetzen
+              {t.allesZuruecksetzen}
             </button>
           </>
         )}
@@ -126,6 +131,6 @@ export function App() {
         <Einrichtung planung={planung} setPlanung={setPlanung} onStart={starteUebung} />
       )}
       <Fuss />
-    </>
+    </SprachKontext.Provider>
   )
 }

@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { baueSzenarioPrompt, GEMISCHT, schwerpunkte, setzeFahrzeugzahl, setzeTruppzahl, standardWahl, verteileTrupps } from './szenario'
+import { baueSzenarioPrompt, schwerpunkte, setzeFahrzeugzahl, setzeTruppzahl, standardWahl, verteileTrupps } from './szenario'
 
 it('verteilt die Trupps auf die Fahrzeuge mit eigener ASÜ', () => {
   const wahl = standardWahl(['AT 40', 'WT 40', 'AT 44', 'WT 44'])
@@ -17,7 +17,7 @@ it('verteilt die Trupps auf die Fahrzeuge mit eigener ASÜ', () => {
 })
 
 it('passt sich an ein Fahrzeug und eine Karte an', () => {
-  const wahl = { ...standardWahl(['Trupp 1', 'Trupp 2']), objekt: 'Tiefgarage', dauerMinuten: 40 }
+  const wahl = { ...standardWahl(['Trupp 1', 'Trupp 2']), objekt: 'tiefgarage' as const, dauerMinuten: 40 }
   wahl.fahrzeuge = [{ bezeichnung: 'HLF', einheitsfuehrer: 'Florian 1', asue: '' }]
   const prompt = baueSzenarioPrompt(wahl)
   expect(prompt).toContain('Erstelle eine Drehbuchkarte')
@@ -44,7 +44,8 @@ it('fängt leere und unsinnige Angaben ab', () => {
     trupps: [{ funkrufname: ' ', fahrzeug: 7 }],
     fahrzeuge: [],
     karten: 50,
-    objekt: ' ',
+    objekt: 'eigenes',
+    objektFrei: ' ',
     dauerMinuten: 2,
     schwerpunkte: [],
     anhang: false,
@@ -52,11 +53,12 @@ it('fängt leere und unsinnige Angaben ab', () => {
   expect(prompt).toContain('Fahrzeug 1: der Einheitsführer macht die Atemschutzüberwachung selbst; Trupps: Trupp 1')
   expect(prompt).toContain('Erstelle 10 Drehbuchkarten')
   expect(prompt).toContain('etwa 10 Minuten')
-  expect(prompt).toContain(`- ${schwerpunkte[0]}`)
+  expect(prompt).toContain('- Druckabfragen und Rückzugsdruck')
+  expect(prompt).toContain('je Karte ein anderes Objekt')
   expect(prompt).toContain('keinen Atemschutznotfall')
   expect(prompt).not.toContain('Musterfunksprüche')
   expect(prompt).not.toContain('- Besonderheiten:')
-  expect(GEMISCHT).toBeTruthy()
+  expect(schwerpunkte[0]).toBe('druck')
 })
 
 it('liefert auf Wunsch das ganze Drehbuch als ein Dokument zum Ausdrucken', () => {
@@ -96,7 +98,7 @@ it('verteilt Trupps der Reihe nach, höchstens drei je Fahrzeug', () => {
 it('ändert Trupps je Fahrzeug und Fahrzeugzahl, ohne Namen zu verlieren', () => {
   const wahl = standardWahl(['AT 40', 'WT 40', 'AT 44', 'WT 44'])
   const mehr = setzeTruppzahl(wahl, 0, 3)
-  expect(mehr.map((t) => `${t.fahrzeug}:${t.funkrufname}`)).toEqual(['0:AT 40', '0:WT 40', '0:Trupp 3', '1:AT 44', '1:WT 44'])
+  expect(mehr.map((t) => `${t.fahrzeug}:${t.funkrufname}`)).toEqual(['0:AT 40', '0:WT 40', '0:', '1:AT 44', '1:WT 44'])
   expect(setzeTruppzahl(wahl, 1, 1).map((t) => t.funkrufname)).toEqual(['AT 40', 'WT 40', 'AT 44'])
   expect(setzeTruppzahl(wahl, 1, 7).filter((t) => t.fahrzeug === 1)).toHaveLength(3)
   const drei = setzeFahrzeugzahl(wahl, 3)
@@ -106,9 +108,11 @@ it('ändert Trupps je Fahrzeug und Fahrzeugzahl, ohne Namen zu verlieren', () =>
   expect(eins.trupps.map((t) => t.funkrufname)).toEqual(['AT 40', 'WT 40'])
 })
 
-it('zählt Vorgabenamen nach Fahrzeugen der Reihe nach durch', () => {
+it('zählt Trupps ohne Funkrufnamen nach Fahrzeugen der Reihe nach durch', () => {
   const wahl = standardWahl([])
-  const namen = (trupps: { fahrzeug: number; funkrufname: string }[]) => trupps.map((t) => `${t.fahrzeug}:${t.funkrufname}`)
-  expect(namen(setzeTruppzahl(wahl, 0, 3))).toEqual(['0:Trupp 1', '0:Trupp 2', '0:Trupp 3', '1:Trupp 4', '1:Trupp 5'])
-  expect(namen(setzeFahrzeugzahl({ ...wahl, ...setzeFahrzeugzahl(wahl, 1) }, 2).trupps)).toEqual(['0:Trupp 1', '0:Trupp 2', '1:Trupp 3'])
+  const prompt = baueSzenarioPrompt({ ...wahl, trupps: setzeTruppzahl(wahl, 0, 3) })
+  expect(prompt).toContain('Fahrzeug 1: der Einheitsführer macht die Atemschutzüberwachung selbst; Trupps: Trupp 1, Trupp 2, Trupp 3')
+  expect(prompt).toContain('Fahrzeug 2: der Einheitsführer macht die Atemschutzüberwachung selbst; Trupps: Trupp 4, Trupp 5')
+  const zwei = { ...wahl, ...setzeFahrzeugzahl({ ...wahl, ...setzeFahrzeugzahl(wahl, 1) }, 2) }
+  expect(zwei.trupps.map((t) => `${t.fahrzeug}:${t.funkrufname}`)).toEqual(['0:', '0:', '1:'])
 })

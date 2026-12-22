@@ -1,4 +1,5 @@
 import { messwerte, pausiere, starte, tauscheFlasche, type Trupp } from '../logik/trupp'
+import { useTexte } from '../sprache'
 import { Karte } from './Karte'
 import { SymbolPause, SymbolStart } from './symbole'
 
@@ -9,6 +10,7 @@ interface Props {
 }
 
 export function Einsatz({ trupp, jetzt, aendere }: Props) {
+  const t = useTexte()
   const { phase, mitglieder } = trupp
   return (
     <>
@@ -17,6 +19,7 @@ export function Einsatz({ trupp, jetzt, aendere }: Props) {
           <Karte
             key={i}
             mitglied={m}
+            funktion={i === 0 ? t.truppfuehrer : t.truppmitglied}
             werte={messwerte(trupp, m, jetzt)}
             // Rot heißt nur: einsatzbereit bzw. Zeit läuft. Es sagt nichts über den Druck aus.
             aktiv={phase === 'bereit' || phase === 'laeuft'}
@@ -33,7 +36,7 @@ export function Einsatz({ trupp, jetzt, aendere }: Props) {
             aendere((t) => starte(t, zeit))
           }}
         >
-          <SymbolStart /> Start
+          <SymbolStart /> {t.start}
         </button>
         <button
           disabled={phase !== 'laeuft'}
@@ -42,7 +45,7 @@ export function Einsatz({ trupp, jetzt, aendere }: Props) {
             aendere((t) => pausiere(t, zeit))
           }}
         >
-          <SymbolPause /> Pause
+          <SymbolPause /> {t.pause}
         </button>
       </div>
     </>

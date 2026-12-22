@@ -2,6 +2,16 @@
 
 Versionen nach dem Schema Haupt.Neben.Korrektur. ATrSim2 ist die Neuauflage von ATrSim und beginnt bei 2.0.0.
 
+## 2.4.0 – noch nicht veröffentlicht
+
+- Kurze Beschreibung auf der Einrichtungsseite: was ATrSim2 kann und wofür es gedacht ist.
+- Oberfläche in Deutsch, Englisch, Französisch und Spanisch. Die Sprache folgt dem Browser (sonst Englisch) und lässt
+  sich unten auf der Seite umstellen. Nur eine ausdrücklich gewählte Sprache wird im Browser gespeichert.
+- Die Szenario-Seite erstellt den Prompt in der gewählten Sprache. Der deutsche Prompt bleibt bei FwDV 7 und
+  2-m-Band/TETRA; die anderen Sprachen verweisen allgemein auf die Atemschutz- und Funkregeln der eigenen Feuerwehr.
+- Vorgabenamen („Trupp 1“, „Fahrzeug 1“) erscheinen in der jeweiligen Sprache. Gespeicherte deutsche Vorgabenamen
+  werden übernommen.
+
 ## 2.3.0 – 22.12.2026
 
 - Seite „Übungsszenario“ erstellt jetzt Drehbuchkarten: bis zu drei Fahrzeuge mit eigener Atemschutzüberwachung und
