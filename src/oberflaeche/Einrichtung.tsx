@@ -16,14 +16,6 @@ export function Einrichtung({ planung, setPlanung, onStart }: Props) {
   const { anzahl, geraetId } = planung
   return (
     <main className="einrichtung">
-      <section className="schritt beschreibung">
-        {t.beschreibung.map((absatz, i) => (
-          <p key={i} className="erklaerung">
-            {absatz}
-          </p>
-        ))}
-      </section>
-
       <section className="schritt">
         <h2>{t.schrittAnzahl}</h2>
         <div className="knopfreihe anzahl">

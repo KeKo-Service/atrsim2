@@ -76,21 +76,60 @@ button svg { width: 1.1em; height: 1.1em; fill: currentColor; vertical-align: -0
 .kopf .rechts { margin-left: auto; }
 .hinweis { margin-left: auto; font-size: 0.7rem; color: var(--text-leise); }
 .titel { margin: 0; font-size: 1.6rem; font-style: italic; letter-spacing: 0.01em; }
-.titel small { margin-left: 0.5em; font-size: 0.8rem; font-style: normal; font-weight: 400; color: var(--text-leise); }
+.untertitel { font-size: 0.8rem; color: var(--text-leise); }
+
+/* Sprachwahl mit Flaggen neben der Überschrift */
+.sprachflaggen { display: flex; gap: 4px; }
+.sprachflaggen button {
+  display: flex;
+  min-height: 0;
+  padding: 2px;
+  border: 2px solid transparent;
+  background: transparent;
+  opacity: 0.45;
+}
+.sprachflaggen button:hover { opacity: 0.8; }
+.sprachflaggen button[aria-pressed='true'] { border-color: var(--text); background: transparent; opacity: 1; }
+.sprachflaggen svg { display: block; width: 27px; height: 18px; fill: none; border-radius: 2px; }
 
 /* Version und rechtliche Links am Seitenende */
 .fuss { padding: 6px 0 4px; text-align: center; font-size: 0.7rem; color: var(--text-leise); }
 .fuss a { color: inherit; }
-.sprachwahl {
-  padding: 0 2px;
-  border: 1px solid var(--rahmen);
-  border-radius: 4px;
-  background: transparent;
-  color: inherit;
-  font: inherit;
+
+/* Knopf für die Beschreibung: auf schmalen Bildschirmen nur das „i“ */
+.info-knopf { display: inline-flex; align-items: center; gap: 6px; }
+.info-zeichen {
+  display: inline-grid;
+  place-items: center;
+  width: 1.25em;
+  height: 1.25em;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  font-family: Georgia, serif;
+  font-size: 0.85em;
+  font-style: italic;
+  line-height: 1;
 }
-.sprachwahl option { background: var(--grund); color: var(--text); }
-.beschreibung p + p { margin-top: 4px; }
+@media (max-width: 599px) {
+  .info-knopf { min-width: 36px; justify-content: center; }
+  .info-text { display: none; }
+}
+
+/* Beschreibung als Dialog */
+.beschreibung {
+  max-width: min(640px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  padding: 0;
+  border: 1px solid var(--rahmen);
+  border-radius: 8px;
+  background: var(--grund);
+  color: var(--text);
+}
+.beschreibung::backdrop { background: rgb(0 0 0 / 0.6); }
+.beschreibung-inhalt { display: flex; flex-direction: column; gap: 10px; padding: 16px; }
+.beschreibung h2 { margin: 0; }
+.beschreibung p { margin: 0; line-height: 1.45; }
+.beschreibung form { display: flex; justify-content: flex-end; }
 
 /* Einrichtung */
 .einrichtung {

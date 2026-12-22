@@ -114,7 +114,7 @@ export function App() {
           </>
         ) : (
           <>
-            <Titel />
+            <Titel beschreibung />
             <button className="rechts" onClick={eingabenZuruecksetzen}>
               {t.allesZuruecksetzen}
             </button>
