@@ -14,6 +14,8 @@ export const es: Texte = {
   datenschutz: 'Privacidad',
   sprachwahl: 'Idioma',
 
+  ueberKnopf: '¿Qué es ATrSim2?',
+  schliessen: 'Cerrar',
   beschreibung: [
     'ATrSim2 simula equipos con equipo de respiración autónomo (ERA) para formación y ejercicios, sobre todo para el control de ERA. Cada persona recibe un consumo de aire propio y una botella con una presión inicial realista; tras el inicio, la presión baja en tiempo real. Así los equipos comunican presiones reales por radio sin gastar aire, y el control de ERA practica controles de presión, retirada y registro. Algunas botellas están llenas de menos a propósito: los participantes deben detectarlo por sí mismos.',
     'Cómo funciona: elegir el número de equipos y el tipo de botella, introducir indicativos y nombres o usar nombres aleatorios y pulsar «Iniciar ejercicio». Cada equipo cuenta desde «Inicio». Para ejercicios de radio con guion, abajo está la página «Escenario de ejercicio».',

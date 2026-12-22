@@ -22,7 +22,10 @@ export interface Texte {
   sprachwahl: string
 
   // Einrichtung
+  /** Knopf und Überschrift des Beschreibungsdialogs */
+  ueberKnopf: string
   beschreibung: string[]
+  schliessen: string
   schrittAnzahl: string
   schrittFlaschen: string
   schrittTrupps: string

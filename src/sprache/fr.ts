@@ -14,6 +14,8 @@ export const fr: Texte = {
   datenschutz: 'Confidentialité',
   sprachwahl: 'Langue',
 
+  ueberKnopf: 'Qu’est-ce qu’ATrSim2 ?',
+  schliessen: 'Fermer',
   beschreibung: [
     'ATrSim2 simule des équipes sous appareil respiratoire isolant (ARI) pour la formation et l’exercice, surtout pour le contrôle ARI. Chaque personne reçoit sa propre consommation d’air et une bouteille avec une pression initiale réaliste ; après le départ, la pression baisse en temps réel. Les équipes annoncent ainsi de vraies pressions par radio sans consommer d’air, et le contrôle ARI s’entraîne aux contrôles de pression, au repli et à la consignation. Certaines bouteilles sont volontairement mal remplies : c’est aux stagiaires de le remarquer.',
     'Mode d’emploi : choisir le nombre d’équipes et le type de bouteille, saisir indicatifs et noms ou prendre des noms au hasard, puis « Démarrer l’exercice ». Chaque équipe tourne à partir de « Départ ». Pour des exercices radio avec scénario, voir la page « Scénario d’exercice » en bas.',

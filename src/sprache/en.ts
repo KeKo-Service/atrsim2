@@ -14,6 +14,8 @@ export const en: Texte = {
   datenschutz: 'Privacy',
   sprachwahl: 'Language',
 
+  ueberKnopf: 'What is ATrSim2?',
+  schliessen: 'Close',
   beschreibung: [
     'ATrSim2 simulates breathing apparatus (BA) teams for training and exercises, above all for BA control. Each person gets an individual air consumption and a cylinder with a realistic starting pressure; after start the pressure drops in real time. Teams can report real pressures by radio without using any air, and BA control practises pressure checks, withdrawal and record keeping. Some cylinders are deliberately underfilled: the trainees should spot this themselves.',
     'How it works: choose the number of teams and the cylinder type, enter call signs and names or use random names, then “Start exercise”. Each team runs from “Start”. For radio exercises with a script, use the “Exercise scenario” page at the bottom.',

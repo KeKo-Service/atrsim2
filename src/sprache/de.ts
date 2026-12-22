@@ -14,6 +14,8 @@ export const de: Texte = {
   datenschutz: 'Datenschutz',
   sprachwahl: 'Sprache',
 
+  ueberKnopf: 'Was ist ATrSim2?',
+  schliessen: 'Schließen',
   beschreibung: [
     'ATrSim2 simuliert Atemschutztrupps für Ausbildung und Übung, vor allem für die Atemschutzüberwachung. Jede Person bekommt einen eigenen Luftverbrauch und eine Flasche mit realistischem Anfangsdruck; nach dem Start sinkt der Druck in Echtzeit. So melden die Trupps per Funk echte Drücke, ohne Luft zu verbrauchen, und die Überwachung übt Druckkontrolle, Rückzug und Dokumentation. Manche Flasche ist absichtlich zu niedrig gefüllt: Das sollen die Übenden selbst erkennen.',
     'So geht’s: Anzahl Trupps und Flaschentyp wählen, Funkrufnamen und Namen eintragen oder Zufallsnamen nehmen, dann „Übung starten“. Jeder Trupp läuft ab „Start“. Für Funkübungen mit Drehbuch gibt es unten die Seite „Übungsszenario“.',
