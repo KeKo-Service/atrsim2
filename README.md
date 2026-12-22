@@ -1,5 +1,7 @@
 # ATrSim2
 
+**Deutsch** · [English](README.en.md) · [Français](README.fr.md) · [Español](README.es.md)
+
 Simulation von Atemschutztrupps für Ausbildung und Übung, zum Beispiel für die Atemschutzüberwachung. Jede Person
 verbraucht Luft, der Flaschendruck sinkt in Echtzeit. ATrSim2 läuft im Browser auf Handy, Tablet und PC, lässt sich als
 App installieren und funktioniert danach auch ohne Netz.
@@ -41,7 +43,7 @@ npm run build   # fertige Seite in dist/
 ```
 
 Die Rechenlogik liegt ohne Abhängigkeit zur Oberfläche in `src/logik`, Grenzwerte zentral in
-`src/logik/konfiguration.ts`, Gerätearten in `src/logik/geraete.ts`. Zur Veröffentlichung siehe
+`src/logik/konfiguration.ts`, Gerätearten in `src/logik/geraete.ts`, Übersetzungen in `src/sprache/`. Zur Veröffentlichung siehe
 [docs/Bereitstellung.md](docs/Bereitstellung.md).
 
 ## Selbst hosten
