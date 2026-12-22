@@ -2,7 +2,7 @@
 
 Versionen nach dem Schema Haupt.Neben.Korrektur. ATrSim2 ist die Neuauflage von ATrSim und beginnt bei 2.0.0.
 
-## 2.4.0 – noch nicht veröffentlicht
+## 2.4.0 – 22.12.2026
 
 - Kurze Beschreibung auf der Einrichtungsseite: was ATrSim2 kann und wofür es gedacht ist.
 - Oberfläche in Deutsch, Englisch, Französisch und Spanisch. Die Sprache folgt dem Browser (sonst Englisch) und lässt
