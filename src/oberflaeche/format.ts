@@ -1,5 +1,4 @@
 const ganz = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 0, useGrouping: false })
-const zweiStellen = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 
 /** 12:34, ab einer Stunde 1:02:03 */
 export function formatDauer(ms: number): string {
@@ -11,4 +10,13 @@ export function formatDauer(ms: number): string {
 }
 
 export const formatGanz = (wert: number) => ganz.format(wert)
-export const formatZweiStellen = (wert: number) => zweiStellen.format(wert)
+const zweiStellen = new Map<string, Intl.NumberFormat>()
+/** Zwei Nachkommastellen im Zahlenformat der Sprache (0,95 bzw. 0.95) */
+export function formatZweiStellen(wert: number, locale = 'de-DE'): string {
+  let format = zweiStellen.get(locale)
+  if (!format) {
+    format = new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+    zweiStellen.set(locale, format)
+  }
+  return format.format(wert)
+}

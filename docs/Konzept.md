@@ -13,7 +13,7 @@ Atemschutzüberwachung.
 - Öffentlich, ohne Anmeldung, Benutzerkonten, Server-Datenbank und Cookies. Seit 21.12.2026 zählt die offizielle
   Adresse Besuche mit dem Besucherzähler des KeKo App-Admin (ohne Cookies, ohne gespeicherte IP-Adressen).
 - Vor allem für das Handy im Querformat, auch für Tablet und PC. Offline nutzbar (PWA).
-- Deutsche Oberfläche, Zahlen mit Komma.
+- Oberfläche in Deutsch, Englisch, Französisch und Spanisch; Zahlen im Format der Sprache.
 
 ## 2. Befund aus dem Altprogramm
 
@@ -256,3 +256,8 @@ Vom 15.12.2026, soweit nicht anders angegeben:
 - 22.12.2026: Szenario-Seite ohne Flaschenwahl und ohne „gleichzeitig in ATrSim2“: Für das Drehbuch zählt nur die
   Übungsdauer, eine Zeitspalte reicht; alle Trupps laufen in ATrSim2 mit. Trupps werden je Fahrzeug eingegeben
   (1 bis 3, wie auf einer Überwachungstafel).
+- 22.12.2026: Beschreibung auf der Einrichtungsseite und Oberfläche in vier Sprachen (DE, EN, FR, ES). Die Geräte sind
+  weltweit ähnlich, die Simulation bleibt gleich; nur Texte wechseln. Eigene Übersetzung ohne zusätzliche Pakete
+  (`src/sprache/`). Sprache aus dem Browser, sonst Englisch; eine ausdrücklich gewählte Sprache steht in `localStorage`.
+  Der deutsche Szenario-Prompt bleibt FwDV-7-bezogen, die anderen sind allgemein gehalten. Impressum und Datenschutz
+  bleiben deutsch.

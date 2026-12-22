@@ -1,25 +1,29 @@
 import type { Messwerte, Mitglied } from '../logik/trupp'
+import { useTexte } from '../sprache'
 import { formatGanz, formatZweiStellen } from './format'
 
 interface Props {
   mitglied: Mitglied
+  /** Truppführer oder Truppmitglied in der gewählten Sprache */
+  funktion: string
   werte: Messwerte
   aktiv: boolean
   tauschMoeglich: boolean
   onTausch: () => void
 }
 
-export function Karte({ mitglied, werte, aktiv, tauschMoeglich, onTausch }: Props) {
+export function Karte({ mitglied, funktion, werte, aktiv, tauschMoeglich, onTausch }: Props) {
+  const t = useTexte()
   return (
     <li className={aktiv ? 'karte aktiv' : 'karte'}>
       <div className="name">
-        {mitglied.funktion}: {mitglied.name}
+        {funktion}: {mitglied.name}
       </div>
       <div className="werte">
         <span className="druck">{formatGanz(werte.druck)} bar</span>
-        <span>Q: {formatZweiStellen(mitglied.verbrauch)} l/s</span>
+        <span>Q: {formatZweiStellen(mitglied.verbrauch, t.locale)} l/s</span>
         <span>
-          <span className="beschriftung">Luft: </span>
+          <span className="beschriftung">{t.luft}: </span>
           {formatGanz(werte.luft)} l
         </span>
       </div>
@@ -29,8 +33,8 @@ export function Karte({ mitglied, werte, aktiv, tauschMoeglich, onTausch }: Prop
       <button
         className="tausch"
         disabled={!tauschMoeglich}
-        aria-label={`Flasche tauschen: ${mitglied.name}`}
-        title="Flasche tauschen"
+        aria-label={`${t.flascheTauschen}: ${mitglied.name}`}
+        title={t.flascheTauschen}
         onClick={onTausch}
       >
         <svg viewBox="0 0 24 24" aria-hidden="true">

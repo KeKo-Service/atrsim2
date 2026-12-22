@@ -6,11 +6,11 @@ import {
 const alleNamen = (p: { trupps: { namen: string[] }[] }) => p.trupps.flatMap((t) => t.namen)
 
 describe('Planung', () => {
-  it('belegt alle Trupps mit Funkrufnamen und verschiedenen Zufallsnamen vor', () => {
+  it('lässt Funkrufnamen leer (Vorgabe je Sprache) und belegt verschiedene Zufallsnamen vor', () => {
     const p = neuePlanung(Math.random)
     expect(p.anzahl).toBeNull()
     expect(p.geraetId).toBeNull()
-    expect(p.trupps.map((t) => t.funkrufname)).toEqual(Array.from({ length: 9 }, (_, i) => `Trupp ${i + 1}`))
+    expect(p.trupps.map((t) => t.funkrufname)).toEqual(Array(9).fill(''))
     expect(new Set(alleNamen(p)).size).toBe(MAX_TRUPPS * 3)
   })
 
@@ -42,6 +42,7 @@ describe('Aufstellen der Trupps', () => {
   it('übernimmt Anzahl, Stärke, Flaschentyp und Funkrufnamen', () => {
     expect(trupps).toHaveLength(4)
     expect(trupps.map((t) => t.funkrufname)).toEqual(['Florian 1', 'Trupp 2', 'Trupp 3', 'Trupp 4'])
+    expect(stelleTruppsAuf(p, Math.random, (n) => `Team ${n}`)!.map((t) => t.funkrufname)).toEqual(['Florian 1', 'Team 2', 'Team 3', 'Team 4'])
     expect(trupps.map((t) => t.mitglieder.length)).toEqual([3, 2, 2, 2])
     expect(trupps.every((t) => t.geraetId === '200-2' && t.phase === 'bereit')).toBe(true)
   })

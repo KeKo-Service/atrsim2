@@ -1,5 +1,6 @@
 import { setzeTruppZurueck, type Trupp } from '../logik/trupp'
 import { laufzeit } from '../logik/uhr'
+import { useTexte } from '../sprache'
 import { Einsatz } from './Einsatz'
 import { formatDauer } from './format'
 
@@ -10,27 +11,28 @@ interface Props {
 }
 
 export function Truppspalte({ trupp, jetzt, aendere }: Props) {
+  const t = useTexte()
   const setzeZurueck = () => {
-    if (trupp.phase === 'laeuft' && !confirm(`${trupp.funkrufname} läuft noch. Wirklich zurücksetzen?`)) return
+    if (trupp.phase === 'laeuft' && !confirm(t.frageTruppZurueck(trupp.funkrufname))) return
     aendere((t) => setzeTruppZurueck(t, Math.random))
   }
 
   return (
     <section className="trupp" aria-label={trupp.funkrufname}>
       <h2>
-        {trupp.funkrufname} <small>· {trupp.mitglieder.length}er-Trupp</small>
+        {trupp.funkrufname} <small>· {t.staerke(trupp.mitglieder.length)}</small>
       </h2>
       <Einsatz trupp={trupp} jetzt={jetzt} aendere={aendere} />
       <div className="truppfuss">
         <span className="einsatzzeit">
-          Einsatzzeit <span className="zeit" role="timer">{formatDauer(laufzeit(trupp, jetzt))}</span>
+          {t.einsatzzeit} <span className="zeit" role="timer">{formatDauer(laufzeit(trupp, jetzt))}</span>
         </span>
         <button
           disabled={trupp.phase === 'bereit'}
-          title="Neuer Durchgang mit denselben Personen und frischen Flaschen"
+          title={t.neuerDurchgang}
           onClick={setzeZurueck}
         >
-          Zurücksetzen
+          {t.zuruecksetzen}
         </button>
       </div>
     </section>

@@ -53,6 +53,10 @@ export function leseZustand(text: string | null, zufall: Zufallsquelle = Math.ra
     if (Array.isArray(z?.planung?.trupps) && z.planung.trupps.length >= 1 && z.planung.trupps.length < MAX_TRUPPS) {
       z.planung = ergaenzePlaene(z.planung, zufall)
     }
+    // Bis 2.3 stand die Vorgabe „Trupp n“ als Text im Plan; leer zeigt die Oberfläche sie in der gewählten Sprache.
+    if (Array.isArray(z?.planung?.trupps)) {
+      z.planung.trupps = z.planung.trupps.map((t, i) => (t?.funkrufname === `Trupp ${i + 1}` ? { ...t, funkrufname: '' } : t))
+    }
     const trupps = z.trupps
     const brauchbar =
       istPlanung(z.planung) &&

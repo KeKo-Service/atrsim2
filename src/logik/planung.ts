@@ -22,7 +22,9 @@ export interface Planung {
   trupps: TruppPlan[]
 }
 
-export const standardFunkrufname = (index: number) => `Trupp ${index + 1}`
+/** Vorgabe, wenn kein Funkrufname eingetragen ist; die Oberfläche gibt die der gewählten Sprache mit */
+export type Truppname = (nummer: number) => string
+export const deutscherTruppname: Truppname = (nummer) => `Trupp ${nummer}`
 
 function verteileNamen(zufall: Zufallsquelle): string[][] {
   const namen = wuerfleNamen(MAX_TRUPPS * MAX_STAERKE, [], zufall)
@@ -33,7 +35,7 @@ export function neuePlanung(zufall: Zufallsquelle): Planung {
   return {
     anzahl: null,
     geraetId: null,
-    trupps: verteileNamen(zufall).map((namen, i) => ({ funkrufname: standardFunkrufname(i), staerke: 2, namen })),
+    trupps: verteileNamen(zufall).map((namen) => ({ funkrufname: '', staerke: 2, namen })),
   }
 }
 
@@ -46,7 +48,7 @@ export function ergaenzePlaene(planung: Planung, zufall: Zufallsquelle): Planung
   if (fehlen <= 0) return planung
   const namen = wuerfleNamen(fehlen * MAX_STAERKE, planung.trupps.flatMap((t) => t.namen), zufall)
   const neu = Array.from({ length: fehlen }, (_, i) => ({
-    funkrufname: standardFunkrufname(planung.trupps.length + i),
+    funkrufname: '',
     staerke: 2 as const,
     namen: namen.slice(i * MAX_STAERKE, (i + 1) * MAX_STAERKE),
   }))
@@ -75,7 +77,11 @@ export function wuerfleAlleNamen(planung: Planung, zufall: Zufallsquelle): Planu
 }
 
 /** Stellt die Trupps der Übung auf. Leere Namen und Funkrufnamen werden ersetzt. Null, solange etwas fehlt. */
-export function stelleTruppsAuf(planung: Planung, zufall: Zufallsquelle): Trupp[] | null {
+export function stelleTruppsAuf(
+  planung: Planung,
+  zufall: Zufallsquelle,
+  truppname: Truppname = deutscherTruppname,
+): Trupp[] | null {
   const { anzahl, geraetId } = planung
   if (anzahl === null || geraetId === null) return null
   const plaene = planung.trupps
@@ -86,6 +92,6 @@ export function stelleTruppsAuf(planung: Planung, zufall: Zufallsquelle): Trupp[
     const ersatz = wuerfleNamen(plan.namen.filter((n) => !n).length, vergeben, zufall)
     vergeben.push(...ersatz)
     const namen = plan.namen.map((n) => n || ersatz.shift()!)
-    return stelleTruppAuf(plan.funkrufname.trim() || standardFunkrufname(i), namen, geraetId, zufall)
+    return stelleTruppAuf(plan.funkrufname.trim() || truppname(i + 1), namen, geraetId, zufall)
   })
 }

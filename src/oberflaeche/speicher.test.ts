@@ -41,8 +41,15 @@ it('ergänzt einen Stand mit sechs Trupps (bis 2.2) auf alle Trupps und behält 
   const z = leseZustand(JSON.stringify({ planung: alt, trupps: null }))
   expect(z.planung.trupps).toHaveLength(9)
   expect(z.planung.trupps.slice(0, 6)).toEqual(alt.trupps)
-  expect(z.planung.trupps.slice(6).map((t) => t.funkrufname)).toEqual(['Trupp 7', 'Trupp 8', 'Trupp 9'])
+  expect(z.planung.trupps.slice(6).map((t) => t.funkrufname)).toEqual(['', '', ''])
   const namen = z.planung.trupps.flatMap((t) => t.namen)
   expect(new Set(namen).size).toBe(27)
   expect(z.planung.anzahl).toBe(6)
+})
+
+it('macht alte Vorgaben „Trupp n“ leer, eigene Funkrufnamen bleiben', () => {
+  const alt = neuePlanung(Math.random)
+  alt.trupps = alt.trupps.map((t, i) => ({ ...t, funkrufname: i === 1 ? 'AT 40' : i === 2 ? 'Trupp 7' : `Trupp ${i + 1}` }))
+  const z = leseZustand(JSON.stringify({ planung: alt, trupps: null }))
+  expect(z.planung.trupps.slice(0, 4).map((t) => t.funkrufname)).toEqual(['', 'AT 40', 'Trupp 7', ''])
 })
