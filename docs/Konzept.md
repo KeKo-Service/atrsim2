@@ -261,5 +261,6 @@ Vom 15.12.2026, soweit nicht anders angegeben:
   (`src/sprache/`). Sprache aus dem Browser, sonst Englisch; eine ausdrücklich gewählte Sprache steht in `localStorage`.
   Der deutsche Szenario-Prompt bleibt FwDV-7-bezogen, die anderen sind allgemein gehalten. Impressum und Datenschutz
   bleiben deutsch.
-- 22.12.2026: Sprachwahl als Flaggen neben der Überschrift (als SVG, weil Windows keine Emoji-Flaggen zeigt), die
+- 22.12.2026: Sprachwahl als aufklappbare Liste mit Flagge und Name neben der Überschrift, damit weitere Sprachen
+  Platz finden (eigene Liste, weil `<select>` keine Bilder zeigt; Flaggen als SVG, weil Windows keine Emoji-Flaggen zeigt), die
   Beschreibung als Dialog hinter einem Knopf, damit die Einrichtung übersichtlich bleibt.

@@ -20,7 +20,7 @@ App installieren und funktioniert danach auch ohne Netz.
 - Seite „Übungsszenario“: erstellt einen Prompt für eine KI eurer Wahl, die daraus Drehbuchkarten macht: je Fahrzeug
   eine eigene Atemschutzüberwachung (paralleler Angriffsweg), je Fahrzeug bis zu drei Trupps, Zeitplan für die Übungsdauer, Einlagen,
   wahlweise mit Atemschutznotfall (Mayday). ATrSim2 sendet dabei nichts an eine KI.
-- Oberfläche und Szenario-Prompt in Deutsch, Englisch, Französisch und Spanisch, umschaltbar über die Flaggen neben der Überschrift.
+- Oberfläche und Szenario-Prompt in Deutsch, Englisch, Französisch und Spanisch, umschaltbar über die Auswahl mit Flaggen neben der Überschrift.
 - Keine Anmeldung, kein Server, keine Cookies. Eingaben bleiben im Browser-Tab und werden nie übertragen. Nur eine
   ausdrücklich gewählte Sprache wird im Browser gespeichert (`localStorage`).
 - Die offizielle Adresse zählt Besuche mit dem eigenen Zähler von KeKo, ohne Cookies und ohne gespeicherte IP-Adressen

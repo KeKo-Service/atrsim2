@@ -4,7 +4,8 @@ Versionen nach dem Schema Haupt.Neben.Korrektur. ATrSim2 ist die Neuauflage von 
 
 ## 2.4.1 – noch nicht veröffentlicht
 
-- Sprachwahl mit Flaggen direkt neben der Überschrift „ATrSim2“ statt einer Auswahlliste am Seitenende.
+- Sprachwahl direkt neben der Überschrift „ATrSim2“ statt am Seitenende: eine aufklappbare Liste mit Flagge und
+  Sprachname, auch per Tastatur bedienbar. Weitere Sprachen kommen einfach als neue Einträge dazu.
 - Die Beschreibung öffnet sich über den Knopf „Was ist ATrSim2?“ in einem Dialog. Die Einrichtung bleibt dadurch
   übersichtlich. Auf dem Handy zeigt der Knopf nur ein „i“.
 
